@@ -17,11 +17,11 @@ const CACHE_MS = 5 * 60 * 1000
 const TOOLS = [
   {
     id: 'python', name: 'Python 3', desc: '分析器、脚本和 pip 组件的运行环境', url: 'https://www.python.org/downloads/',
-    exe: 'python.exe', versionArgs: ['--version'], required: true, sizeMb: 30,
+    exe: 'python.exe', versionArgs: ['--version'], required: false, sizeMb: 30,
   },
   {
     id: 'git', name: 'Git', desc: '仓库操作、拉取组件源码', url: 'https://git-scm.com/download/win',
-    exe: 'git.exe', versionArgs: ['--version'], required: true, sizeMb: 60,
+    exe: 'git.exe', versionArgs: ['--version'], required: false, sizeMb: 60,
   },
   {
     id: 'node', name: 'Node.js', desc: '前端构建与部分工具链依赖', url: 'https://nodejs.org/',

@@ -12,18 +12,28 @@ backend with a Node/PowerShell bridge that lives inside the Harness Host.
   Settings and Help.
 - **Real host capabilities**: serial (via the Windows PowerShell serial relay),
   TCP client/server, UDP, SSH (Windows OpenSSH), session logs and export,
-  preferences, file helpers, native file dialogs, ADB, a TFTP server, `.fw`
-  package validation, git snapshots and local command execution.
+  preferences, file helpers, native file dialogs, ADB, TFTP/FTP/FTPS, cshell and
+  SVC1 device files, `.fw` validation plus serial (YMODEM) and network (SVC1)
+  upgrades, external flashers, GDB, RIGOL SCPI, sigrok capture, the
+  pybingraph/angr runtime analyzer, tshark/USBPcap monitoring, an embedded
+  browser page, VNC + ffmpeg screen sharing, git snapshots and local commands.
 - **Agent adaptation**: KDock's bundled Agent is replaced by the DSH Agent. The
-  panel's Agent page reports that replacement, and the same live KDock session
-  is exposed to the DSH Agent through four tools: `kdock_link`, `kdock_adb`,
-  `kdock_firmware_info` and `kdock_tftp_server`.
+  same live KDock session is exposed through eleven tools: `kdock_link`,
+  `kdock_adb`, `kdock_firmware_info`, `kdock_tftp_server`, `kdock_flash`,
+  `kdock_gdb`, `kdock_scope`, `kdock_device_files`, `kdock_runtime_analyze`,
+  `kdock_screen` and `kdock_logic`.
 
 ![KDock panel inside DSH](docs/images/dsh-kdock-panel.png)
 
 The panel keeps the upstream KDock layout; the DSH sidebar entry is on the left
 and the transfer page is live — the statistics shown there are the same session
 the DSH Agent can drive through `kdock_link`.
+
+![KDock panel served by the installed plugin](docs/images/kdock-live-panel.png)
+
+The second screenshot is the installed bundle answering on the running DSH host
+(`node scripts/verify-live.mjs`); it checks the panel title, `dsh_ping`,
+`env_scan` and the analyzer status in one pass.
 
 ## Layout
 

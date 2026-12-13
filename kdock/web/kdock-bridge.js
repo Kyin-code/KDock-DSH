@@ -199,6 +199,13 @@
         return response.json()
       })
       .then(function (result) {
+        if (result && result.ok && cmd === 'env_scan' && result.value) {
+          // DSH does not bundle installers: stop the desktop startup check from
+          // demanding "required" tools (its bundled Python already covers the
+          // analyzer need) while keeping the install buttons visible.
+          for (const item of result.value.items || []) item.required = false
+          result.value.missingRequired = []
+        }
         if (result && result.ok) return result.value
         throw (result && result.error) || 'KDock bridge request failed'
       })
