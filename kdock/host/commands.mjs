@@ -14,7 +14,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path'
 import { homedir, networkInterfaces, platform, arch, release, tmpdir, hostname } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { asciiColumn, hexToBytes } from './link.mjs'
-import { describeFirmware } from './firmware.mjs'
+import { describeFirmware, parseFirmware } from './firmware.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const FILE_DIALOG = join(HERE, 'file-dialog.ps1')
@@ -24,7 +24,10 @@ const POWERSHELL = process.env.SystemRoot
 
 const APP_VERSION = '0.3.69'
 
-export function createCommands({ links, prefs, adb, tftp, emit, dataDir }) {
+export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, emit, dataDir }) {
+  /** @type {Map<number, {host: string, port: number, label: string}>} */
+  const tftpSessions = new Map()
+  let netfsSequence = 1
   /** @type {Map<string, (args: any) => any>} */
   const table = new Map()
   const def = (command, handler) => table.set(command, handler)
@@ -506,23 +509,24 @@ export function createCommands({ links, prefs, adb, tftp, emit, dataDir }) {
   def('capture_list', () => [])
   def('capture_start', () => null)
   def('capture_stop', () => null)
-  def('scope_info', () => ({ connected: false }))
-  def('scope_open', () => {
-    throw new Error('示波器需要 VISA 设备，DSH 版本暂未接入')
-  })
-  def('scope_close', () => null)
-  def('scope_cmd', () => null)
-  def('scope_wave', () => [])
-  def('scope_measure', () => ({}))
-  def('scope_waveform', () => [])
-  def('scope_screenshot', () => null)
-  def('scope_save_png', () => null)
-  def('scope_control', () => null)
+  def('scope_open', (args) => scope.connect(args.host, args.port))
+  def('scope_close', () => scope.close())
+  def('scope_cmd', (args) => scope.raw(args.cmd))
+  def('scope_info', () => (scope.state().connected ? scope.info() : { connected: false }))
+  def('scope_measure', (args) => scope.measure(args.channel, args.items))
+  def('scope_waveform', (args) => scope.wave(args.channel, args.points, args.mode))
+  def('scope_wave', () => scope.wave(1, 1200, 'NORM'))
+  def('scope_screenshot', (args) => scope.screenshot(args.path))
+  def('scope_save_png', (args) => scope.savePng(args.path, args.data_url))
+  def('scope_control', (args) => scope.control(args.payload ?? args))
 
   // ---------------------------------------------------------------- upgrade / flash / adb
-  def('upgrade_state', () => ({ running: false, percent: 0, text: '' }))
+  def('upgrade_state', () => ota.state())
   def('upgrade_delete_firmwares', () => null)
   def('fw_info_local', async (args) => {
+    if (Array.isArray(args.data) && args.data.length > 0) {
+      return parseFirmware(Buffer.from(args.data), String(args.name ?? 'firmware.fw'))
+    }
     const path = String(args.path ?? '')
     if (!path) throw new Error('请选择 .fw 文件')
     return describeFirmware(path)
@@ -531,9 +535,18 @@ export function createCommands({ links, prefs, adb, tftp, emit, dataDir }) {
   def('fw_info_server', () => {
     throw new Error('固件服务器未配置')
   })
-  def('start_upgrade', () => {
-    throw new Error('固件在线升级通道尚未移植到 DSH 版本（.fw 解析已可用）')
+  def('start_upgrade', async (args) => {
+    let data
+    if (Array.isArray(args.data) && args.data.length > 0) data = Buffer.from(args.data)
+    else if (args.path) data = await readFile(String(args.path))
+    else throw new Error('没有固件内容：请选择 .fw 文件')
+    const name = String(args.name ?? args.path ?? 'firmware.fw')
+    parseFirmware(data, name)
+    const result = await ota.start({ name, data, slot: Number(args.slot_id) || 1 })
+    emit('upgrade://cleanup', { name, ok: true })
+    return result
   })
+  def('upgrade_stop', () => ota.cancel())
   def('tftp_server_start', (args) =>
     tftp.startServer({
       root: String(args.root ?? dataDir),
@@ -543,12 +556,93 @@ export function createCommands({ links, prefs, adb, tftp, emit, dataDir }) {
   )
   def('tftp_server_stop', () => tftp.stopServer())
   def('tftp_server_state', () => tftp.state())
-  def('device_list', () => [])
-  def('device_pull', () => {
-    throw new Error('设备文件读取尚未实现')
+
+  // ---------------------------------------------------------------- network file sessions
+  def('netfs_open', (args) => {
+    const protocol = String(args.proto ?? 'ftp').toLowerCase()
+    const host = String(args.host ?? '').trim()
+    if (!host) throw new Error('要填服务器地址')
+    if (protocol === 'tftp') {
+      const port = Number(args.port) || 69
+      const id = netfsSequence++
+      const label = `TFTP ${host}:${port}`
+      tftpSessions.set(id, { host, port, label })
+      return { id, label, note: 'TFTP 没有目录列表：直接填路径取 / 送文件' }
+    }
+    return ftp.open({ ...args, protocol })
   })
-  def('device_upload', () => {
-    throw new Error('设备文件写入尚未实现')
+  def('netfs_close', async (args) => {
+    const id = Number(args.id)
+    if (tftpSessions.delete(id)) return null
+    return ftp.close(id)
+  })
+  def('netfs_sessions', () => [
+    ...[...tftpSessions.entries()].map(([id, session]) => ({ id, label: session.label })),
+    ...ftp.sessions(),
+  ])
+  def('netfs_list', (args) => {
+    const id = Number(args.id)
+    if (tftpSessions.has(id)) throw new Error('TFTP 没有目录列表；直接填路径取 / 送文件')
+    return ftp.list(id, args.path)
+  })
+  def('netfs_stat', (args) => {
+    const id = Number(args.id)
+    if (tftpSessions.has(id)) return { size: null }
+    return ftp.stat(id, args.path)
+  })
+  def('netfs_get', async (args) => {
+    const id = Number(args.id)
+    const saveTo = String(args.save_to ?? '')
+    if (!saveTo) throw new Error('下载路径不能为空')
+    const explicit = args.tftp_host ? { host: String(args.tftp_host), port: Number(args.tftp_port) || 69 } : null
+    const session = explicit ?? tftpSessions.get(id)
+    if (session) {
+      const data = await tftp.get(session.host, session.port, String(args.path))
+      await mkdir(dirname(saveTo), { recursive: true })
+      await writeFile(saveTo, data)
+      emit('netfs://progress', { id, path: String(args.path), bytes: data.length })
+      return { bytes: data.length, path: saveTo, crc32: crc32(data) }
+    }
+    const result = await ftp.get(id, String(args.path), saveTo)
+    const saved = await readFile(saveTo)
+    return { ...result, crc32: crc32(saved) }
+  })
+  def('netfs_put', async (args) => {
+    const id = Number(args.id)
+    const data = Buffer.from(Array.isArray(args.data) ? args.data : [], 'utf8')
+    const explicit = args.tftp_host ? { host: String(args.tftp_host), port: Number(args.tftp_port) || 69 } : null
+    const session = explicit ?? tftpSessions.get(id)
+    if (session) {
+      const result = await tftp.put(session.host, session.port, String(args.path), data)
+      emit('netfs://progress', { id, path: String(args.path), bytes: data.length })
+      return { bytes: result.bytes, crc32: crc32(data) }
+    }
+    const result = await ftp.put(id, String(args.path), data)
+    return { ...result, crc32: crc32(data) }
+  })
+  def('netfs_mkdir', (args) => {
+    const id = Number(args.id)
+    if (tftpSessions.has(id)) throw new Error('TFTP 不支持建目录')
+    return ftp.mkdir(id, args.path)
+  })
+  def('netfs_delete', (args) => {
+    const id = Number(args.id)
+    if (tftpSessions.has(id)) throw new Error('TFTP 不支持删除')
+    return ftp.remove(id, args.path, args.is_dir)
+  })
+  def('netfs_rename', (args) => {
+    const id = Number(args.id)
+    if (tftpSessions.has(id)) throw new Error('TFTP 不支持改名')
+    return ftp.rename(id, args.from, args.to)
+  })
+  def('device_list', (args) => deviceFiles.list(args.path, args.slot_id))
+  def('device_pull', (args) => deviceFiles.pull(args.path, args.save_to, args.slot_id))
+  def('device_upload', async (args) => {
+    let data
+    if (Array.isArray(args.data) && args.data.length > 0) data = Buffer.from(args.data)
+    else if (args.local) data = await readFile(String(args.local))
+    else throw new Error('本地文件是空的')
+    return deviceFiles.upload(args.path, data, args.slot_id)
   })
   def('flash_tools', () => ({}))
   def('flash_scripts', () => [])

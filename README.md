@@ -33,6 +33,11 @@ host/app.mjs          HTTP surface, SSE hub, application wiring, DSH tools
 host/link.mjs         Serial / TCP / UDP / SSH links, log, counters, framing
 host/adb.mjs          adb.exe control plane + screenshot/frame mirroring
 host/tftp.mjs         TFTP client and server
+host/ftp.mjs          FTP / FTPS client for the Files page network mode
+host/device-files.mjs cshell `ls` / `get -t base64` / `put -t base64` device files
+host/ymodem.mjs       YMODEM sender (CRC16, retries, EOT)
+host/ota.mjs          Serial `.fw` online upgrade (YMODEM + upgrade command)
+host/scope.mjs        RIGOL DS1000Z SCPI: info, waveform, measurements, screenshot
 host/firmware.mjs     .fw package parser/packer (64-byte header + CRC32)
 host/commands.mjs     Tauri-compatible command table
 host/static.mjs       Serves the vendored app under /kdock/
@@ -70,17 +75,38 @@ window chrome.
 | File read/write/size/digest, native dialogs | Implemented |
 | ADB (devices, shell, push/pull, install, packages, screenshots, mirror) | Implemented when `adb.exe` is installed |
 | TFTP server and client | Implemented |
-| `.fw` firmware validation | Implemented (packing helper included) |
-| Serial/network `.fw` online upgrade | Not ported (device protocol) |
-| FTP/FTPS device file sessions | Not ported |
+| FTP / FTPS (explicit + implicit) sessions | Implemented |
+| Device files over cshell (`ls` / `get base64` / `put base64`) | Implemented for serial links |
+| `.fw` firmware validation and packing | Implemented |
+| Serial `.fw` online upgrade (YMODEM) | Implemented |
+| Oscilloscope (RIGOL DS1000Z SCPI) | Implemented: info, waveform, measurements, screenshot, controls |
 | Firmware runtime graph (bundled Python/angr) | Not ported |
 | Logic analyzer real-device capture (sigrok) | UI decoders work; capture not ported |
-| Oscilloscope SCPI, screen share/VNC, embedded browser | Not ported (native backends) |
+| Network `.fw` upgrade (SVC1 service channel) | Not ported |
+| Screen share/VNC, embedded browser | Not ported (native backends) |
 | External flashers (OpenOCD/J-Link/pyOCD/…), GDB | Not ported |
 | KDock Agent | Replaced by the DSH Agent + `kdock_*` tools |
 
 Unimplemented desktop-only commands return a readable error that the KDock UI
 shows as a notice; the rest of the page keeps working.
+
+## Tests
+
+The bridge is exercised against mock devices; no hardware is required.
+
+```powershell
+node scripts/dev-server.mjs 43135     # same Host app, no DSH
+node scripts/test-bridge.mjs  http://127.0.0.1:43135   # links, digest, prefs
+node scripts/test-ftp.mjs     http://127.0.0.1:43135   # FTP/FTPS + TFTP sessions
+node scripts/test-device-files.mjs http://127.0.0.1:43135
+node scripts/test-ota.mjs     http://127.0.0.1:43135   # YMODEM upgrade
+node scripts/test-scope.mjs   http://127.0.0.1:43135   # SCPI scope
+node scripts/test-ymodem.mjs                            # sender against mock receiver
+```
+
+Device-file and OTA tests need `KDOCK_DEVICE_FILES_ALLOW_TCP=1` /
+`KDOCK_OTA_ALLOW_TCP=1` on the dev server because production device files and
+upgrades are documented for serial links.
 
 ## Install / run
 
@@ -90,12 +116,11 @@ The plugin is a normal DSH bundle:
 plugin_manager install_bundle F:\Kdock_DSH\kdock
 ```
 
-For live bridge development, `kdock-dev/` is a local-only patch bundle (ignored
-by git) that disables the packaged row and mounts `kdock/index.js` as a file URL
-with a cache-busting query; disabling/enabling that row reloads the current
-`host/app.mjs`. `scripts/dev-server.mjs` runs the same Host application without
-DSH, and the scripts under `scripts/` exercise the bridge and every page with a
-headless Edge.
+For live bridge development, `kdock-dev*/` are local-only patch bundles (ignored
+by git) that disable the packaged row and mount a development entry from the
+workspace as a file URL. `scripts/dev-server.mjs` runs the same Host application
+without DSH, so bridge work can be tested against a fresh process without
+restarting the desktop app.
 
 Plugin data (preferences, command table) lives in `$DSH_HOME/kdock`.
 

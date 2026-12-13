@@ -1,4 +1,4 @@
-/**
+﻿/**
  * End-to-end bridge tests against the KDock Host application.
  *
  *   node scripts/test-bridge.mjs http://127.0.0.1:43131
@@ -165,10 +165,11 @@ async function main() {
   controller.abort()
   await sse.catch(() => {})
   console.log(`\n${passed} passed, ${failed} failed`)
-  process.exit(failed === 0 ? 0 : 1)
+  process.exitCode = failed === 0 ? 0 : 1
 }
 
 main().catch((error) => {
   console.error(error)
   process.exit(1)
 })
+

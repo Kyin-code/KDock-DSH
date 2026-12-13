@@ -27,6 +27,16 @@ function packet(opcode, block, data) {
   return data ? Buffer.concat([header, data]) : header
 }
 
+/** Send without letting a socket that stopped between ticks crash the Host. */
+function safeSend(socket, message, port, address, callback) {
+  try {
+    socket.send(message, port, address, callback ?? (() => {}))
+    return true
+  } catch {
+    return false
+  }
+}
+
 function errorPacket(code, message) {
   const header = Buffer.alloc(4)
   header.writeUInt16BE(ERROR, 0)
@@ -65,7 +75,7 @@ function exchange(socket, message, port, host) {
     }
     function send() {
       attempt += 1
-      socket.send(message, port, host, (error) => {
+      const ok = safeSend(socket, message, port, host, (error) => {
         if (error) return fail(error)
         if (timer) clearTimeout(timer)
         timer = setTimeout(() => {
@@ -73,6 +83,7 @@ function exchange(socket, message, port, host) {
           else send()
         }, TIMEOUT)
       })
+      if (!ok) fail(new Error('TFTP 套接字已关闭'))
     }
     socket.on('message', onMessage)
     socket.on('error', onError)
@@ -98,7 +109,7 @@ export function createTftp({ emit }) {
       let block = 1
       for (let offset = 0; offset < data.length || block === 1; offset += BLOCK) {
         const chunk = data.subarray(offset, offset + BLOCK)
-        const reply = await new Promise(async (resolvePromise, rejectPromise) => {
+        await new Promise((resolvePromise, rejectPromise) => {
           const payload = packet(DATA, block & 0xffff, chunk)
           let attempt = 0
           const timer = setInterval(() => {
@@ -109,7 +120,11 @@ export function createTftp({ emit }) {
               rejectPromise(new Error(`TFTP 写入第 ${block} 块超时`))
               return
             }
-            socket.send(payload, peer.port, peer.address, () => {})
+            if (!safeSend(socket, payload, peer.port, peer.address)) {
+              clearInterval(timer)
+              socket.off('message', onMessage)
+              rejectPromise(new Error('TFTP 套接字已关闭'))
+            }
           }, TIMEOUT)
           const onMessage = (message) => {
             if (message.readUInt16BE(0) !== ACK) return
@@ -119,17 +134,22 @@ export function createTftp({ emit }) {
             resolvePromise(message)
           }
           socket.on('message', onMessage)
-          socket.send(payload, peer.port, peer.address, () => {})
-        }).catch((error) => {
-          throw error
+          if (!safeSend(socket, payload, peer.port, peer.address)) {
+            clearInterval(timer)
+            socket.off('message', onMessage)
+            rejectPromise(new Error('TFTP 套接字已关闭'))
+          }
         })
-        void reply
         if (chunk.length < BLOCK) break
         block += 1
       }
       return { bytes: data.length }
     } finally {
-      socket.close()
+      try {
+        socket.close()
+      } catch {
+        /* ignore */
+      }
     }
   }
 
@@ -150,7 +170,7 @@ export function createTftp({ emit }) {
         const block = message.readUInt16BE(2)
         if (block === expected) {
           chunks.push(message.subarray(4))
-          socket.send(packet(ACK, block), peer.port, peer.address, () => {})
+          safeSend(socket, packet(ACK, block), peer.port, peer.address)
           expected = (expected + 1) & 0xffff
           if (message.length - 4 < BLOCK) break
         }
@@ -164,7 +184,11 @@ export function createTftp({ emit }) {
               rejectPromise(new Error('TFTP 读取超时'))
               return
             }
-            socket.send(packet(ACK, expected - 1), peer.port, peer.address, () => {})
+            if (!safeSend(socket, packet(ACK, expected - 1), peer.port, peer.address)) {
+              clearInterval(timer)
+              socket.off('message', onMessage)
+              rejectPromise(new Error('TFTP 套接字已关闭'))
+            }
           }, TIMEOUT)
           const onMessage = (incoming) => {
             if (incoming.readUInt16BE(0) !== DATA) return
@@ -178,7 +202,11 @@ export function createTftp({ emit }) {
       }
       return Buffer.concat(chunks)
     } finally {
-      socket.close()
+      try {
+        socket.close()
+      } catch {
+        /* ignore */
+      }
     }
   }
 
@@ -191,11 +219,12 @@ export function createTftp({ emit }) {
       socket.bind(Number(port), () => resolvePromise(undefined))
     })
     const state = { running: true, root: absoluteRoot, port: Number(port), allowWrite: !!allowWrite }
-    server = { socket, state, root: absoluteRoot }
+    server = { socket, state }
     emit('tftp://state', state)
     emit('tftp://log', { text: `TFTP 服务已启动 ${absoluteRoot} :${port}`, level: 'info' })
 
     socket.on('message', (message, rinfo) => {
+      if (!server || server.socket !== socket) return
       const opcode = message.readUInt16BE(0)
       if (opcode !== RRQ && opcode !== WRQ) return
       const parts = message.subarray(2).toString('utf8').split('\0')
@@ -203,19 +232,24 @@ export function createTftp({ emit }) {
       const target = resolve(normalize(join(absoluteRoot, filename)))
       emit('tftp://log', { text: `请求 ${opcode === RRQ ? 'RRQ' : 'WRQ'} ${filename} → ${target}`, level: 'info' })
       if (target !== absoluteRoot && !target.startsWith(absoluteRoot + sep)) {
-        socket.send(errorPacket(2, '禁止访问该路径'), rinfo.port, rinfo.address, () => {})
+        safeSend(socket, errorPacket(2, '禁止访问该路径'), rinfo.port, rinfo.address)
         return
       }
       if (opcode === RRQ) {
         readFile(target)
           .then((data) => sendFile(socket, rinfo, data))
           .catch((error) => {
-            emit('tftp://log', { text: `读取失败 ${filename}: ${error.message}`, level: 'error' })
-            socket.send(errorPacket(1, error.code === 'ENOENT' ? '文件不存在' : error.message), rinfo.port, rinfo.address, () => {})
+            emit('tftp://log', { text: `发送失败 ${filename}: ${error.message}`, level: 'error' })
+            safeSend(
+              socket,
+              errorPacket(1, error.code === 'ENOENT' ? '文件不存在' : error.message),
+              rinfo.port,
+              rinfo.address,
+            )
           })
       } else if (opcode === WRQ) {
         if (!allowWrite) {
-          socket.send(errorPacket(2, '服务端不允许写入'), rinfo.port, rinfo.address, () => {})
+          safeSend(socket, errorPacket(2, '服务端不允许写入'), rinfo.port, rinfo.address)
           return
         }
         receiveFile(socket, rinfo, target).catch((error) => {
@@ -242,7 +276,11 @@ export function createTftp({ emit }) {
             rejectPromise(new Error('客户端没有确认'))
             return
           }
-          socket.send(payload, rinfo.port, rinfo.address, () => {})
+          if (!safeSend(socket, payload, rinfo.port, rinfo.address)) {
+            clearInterval(timer)
+            socket.off('message', onMessage)
+            rejectPromise(new Error('TFTP 服务已停止'))
+          }
         }, TIMEOUT)
         const onMessage = (message) => {
           if (message.readUInt16BE(0) !== ACK) return
@@ -252,7 +290,11 @@ export function createTftp({ emit }) {
           resolvePromise(undefined)
         }
         socket.on('message', onMessage)
-        socket.send(payload, rinfo.port, rinfo.address, () => {})
+        if (!safeSend(socket, payload, rinfo.port, rinfo.address)) {
+          clearInterval(timer)
+          socket.off('message', onMessage)
+          rejectPromise(new Error('TFTP 服务已停止'))
+        }
       })
       offset += BLOCK
       block += 1
@@ -268,7 +310,7 @@ export function createTftp({ emit }) {
     const chunks = []
     let expected = 1
     for (;;) {
-      socket.send(packet(ACK, expected - 1), rinfo.port, rinfo.address, () => {})
+      safeSend(socket, packet(ACK, expected - 1), rinfo.port, rinfo.address)
       const message = await new Promise((resolvePromise, rejectPromise) => {
         let attempt = 0
         const timer = setInterval(() => {
@@ -278,6 +320,11 @@ export function createTftp({ emit }) {
             socket.off('message', onMessage)
             rejectPromise(new Error('等待数据超时'))
             return
+          }
+          if (!safeSend(socket, packet(ACK, expected - 1), rinfo.port, rinfo.address)) {
+            clearInterval(timer)
+            socket.off('message', onMessage)
+            rejectPromise(new Error('TFTP 服务已停止'))
           }
         }, TIMEOUT)
         const onMessage = (incoming) => {
@@ -295,7 +342,7 @@ export function createTftp({ emit }) {
     }
     const data = Buffer.concat(chunks)
     await writeFile(target, data)
-    socket.send(packet(ACK, (expected - 1) & 0xffff), rinfo.port, rinfo.address, () => {})
+    safeSend(socket, packet(ACK, (expected - 1) & 0xffff), rinfo.port, rinfo.address)
     emit('tftp://log', { text: `已接收 ${data.length} 字节 → ${target}`, level: 'info' })
   }
 
@@ -308,7 +355,12 @@ export function createTftp({ emit }) {
     } catch {
       /* already closed */
     }
-    const state = { running: false, root: current.state.root, port: current.state.port, allowWrite: current.state.allowWrite }
+    const state = {
+      running: false,
+      root: current.state.root,
+      port: current.state.port,
+      allowWrite: current.state.allowWrite,
+    }
     emit('tftp://state', state)
     return state
   }

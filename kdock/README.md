@@ -36,8 +36,15 @@ locale/             Plugin-manager metadata (en / zh)
 | Transfer log, counters, save/load/export | Implemented |
 | Preferences, window/locale plumbing | Implemented |
 | File read/write/digest, native file dialogs | Implemented |
-| Firmware analysis, logic analyzer, scope, ADB, remote screen | UI present; desktop backends not yet ported |
-| KDock's built-in Agent | Replaced by the DSH Agent; the page reports that it is not enabled |
+| ADB (devices, shell, files, install, mirror) | Implemented when `adb.exe` / `scrcpy.exe` exist |
+| TFTP client + server | Implemented (`host/tftp.mjs`) |
+| FTP / FTPS (explicit + implicit) | Implemented (`host/ftp.mjs`) |
+| Device files over cshell | Implemented for serial links (`host/device-files.mjs`) |
+| `.fw` validation/packing | Implemented (`host/firmware.mjs`) |
+| Serial `.fw` online upgrade | Implemented, YMODEM (`host/ota.mjs`, `host/ymodem.mjs`) |
+| Oscilloscope (RIGOL DS1000Z SCPI) | Implemented (`host/scope.mjs`) |
+| Firmware runtime graph, sigrok capture, network OTA, screen share, flashers, GDB | Not ported (native backends) |
+| KDock's built-in Agent | Replaced by the DSH Agent + `kdock_*` tools |
 
 ## Notes
 

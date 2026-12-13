@@ -157,6 +157,7 @@ export function createLinkManager({ emit, dataDir }) {
         serialPending: [],
         rxFraming: { mode: 'auto', gap_ms: 20 },
         ascii: false,
+        subscribers: new Set(),
       }
       slots.set(key, slot)
     }
@@ -214,6 +215,13 @@ export function createLinkManager({ emit, dataDir }) {
       text: bytes.toString('utf8'),
       ascii: asciiColumn(bytes),
     })
+    for (const subscriber of slot.subscribers) {
+      try {
+        subscriber(bytes)
+      } catch {
+        /* a subscriber never breaks the link */
+      }
+    }
   }
 
   function setState(slot, state) {
@@ -836,6 +844,22 @@ export function createLinkManager({ emit, dataDir }) {
     clearLog(id) {
       resolve(id).log = []
       return null
+    },
+    subscribe(id, callback) {
+      const slot = resolve(id)
+      slot.subscribers.add(callback)
+      return () => slot.subscribers.delete(callback)
+    },
+    endpoint(id) {
+      return resolve(id).endpoint
+    },
+    logSys(id, text) {
+      systemLine(resolve(id), text)
+      return null
+    },
+    writeRaw(id, bytes) {
+      const slot = resolve(id)
+      return rawWrite(slot, Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes))
     },
     list() {
       return [...slots.values()].map(summary).sort((a, b) => a.id - b.id)
