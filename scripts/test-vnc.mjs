@@ -1,0 +1,73 @@
+﻿import { readFile, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import jpeg from "../kdock/node_modules/jpeg-js/index.js";
+import { startMockVnc } from "./mock-vnc.mjs";
+const base = process.argv[2] || "http://127.0.0.1:43150";
+let passed = 0, failed = 0;
+const check = (n, ok, d = "") => { if (ok) { passed++; console.log("  ok   " + n); } else { failed++; console.log("  FAIL " + n + " " + d); } };
+const invoke = async (cmd, args = {}) => {
+  const res = await fetch(base + "/kdock/api/invoke", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cmd, args }) });
+  const body = await res.json();
+  if (!body.ok) throw new Error(body.error);
+  return body.value;
+};
+const events = [];
+const controller = new AbortController();
+fetch(base + "/kdock/api/events", { signal: controller.signal }).then(async (r) => {
+  const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = "";
+  for (;;) { const {done, value} = await reader.read(); if (done) break; buf += dec.decode(value, {stream:true});
+    const parts = buf.split("\n\n"); buf = parts.pop();
+    for (const p of parts) { const l = p.split("\n").find(x => x.startsWith("data: ")); if (l) try { events.push(JSON.parse(l.slice(6))); } catch {} }
+  }
+}).catch(() => {});
+await new Promise((r) => setTimeout(r, 200));
+const mock = startMockVnc();
+const port = await mock.listen();
+const opened = await invoke("rs_open", { kind: "vnc", host: "127.0.0.1", port, fps: 20, quality: 80 });
+check("session id", typeof opened.id === "number", JSON.stringify(opened));
+check("label", /VNC/.test(opened.label), opened.label);
+const waitFor = async (pred, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { const hit = events.find(pred); if (hit) return hit; await new Promise(r => setTimeout(r, 50)); } return null; };
+const frame = await waitFor((e) => e.event === "rs://frame" && e.payload.session === opened.id);
+check("frame event", !!frame, JSON.stringify(events.slice(-3)));
+if (frame) {
+  const bytes = Buffer.from(frame.payload.data, "base64");
+  check("jpeg magic", bytes[0] === 0xff && bytes[1] === 0xd8 && bytes.at(-2) === 0xff && bytes.at(-1) === 0xd9, bytes.subarray(0, 4).toString("hex"));
+  check("frame size", frame.payload.w === mock.width && frame.payload.h === mock.height, JSON.stringify({ w: frame.payload.w, h: frame.payload.h }));
+  const decoded = jpeg.decode(bytes, { useTArray: true });
+  check("jpeg decodes", decoded.width === mock.width && decoded.height === mock.height, JSON.stringify({ w: decoded.width, h: decoded.height }));
+  const px = (x, y) => [...decoded.data.subarray((y * mock.width + x) * 4, (y * mock.width + x) * 4 + 3)];
+  console.log("  top-left", px(5, 5), "top-right", px(mock.width - 5, 5), "bottom-left", px(5, mock.height - 5));
+  check("red quadrant", px(5, 5)[0] > 150 && px(5, 5)[1] < 80, JSON.stringify(px(5, 5)));
+  check("blue quadrant", px(5, mock.height - 5)[2] > 150 && px(5, mock.height - 5)[0] < 80, JSON.stringify(px(5, mock.height - 5)));
+}
+check("pixel format negotiated", mock.state.pixelFormat?.[0] === 32 && mock.state.pixelFormat?.[3] === 1, JSON.stringify(mock.state.pixelFormat));
+check("encodings include raw/copy/desktopsize", [0, 1, -223].every((e) => mock.state.encodings.includes(e)), JSON.stringify(mock.state.encodings));
+await invoke("rs_pointer", { id: opened.id, x: 12, y: 34, mask: 1 });
+await new Promise((r) => setTimeout(r, 150));
+const pointer = mock.state.pointers.at(-1);
+check("pointer received", pointer?.x === 12 && pointer?.y === 34 && pointer?.mask === 1, JSON.stringify(pointer));
+await invoke("rs_key", { id: opened.id, keysym: 0x41, down: true });
+await new Promise((r) => setTimeout(r, 150));
+const key = mock.state.keys.at(-1);
+check("key received", key?.keysym === 0x41 && key?.down === true, JSON.stringify(key));
+const list = await invoke("rs_list");
+check("session listed", list.some((row) => row.id === opened.id && row.kind === "vnc"), JSON.stringify(list));
+const shotPath = join(tmpdir(), `kdock-vnc-${Date.now()}.png`);
+const shot = await invoke("rs_snapshot", { id: opened.id, save_to: shotPath });
+check("snapshot path", shot.path === shotPath, JSON.stringify(shot));
+const png = await readFile(shotPath);
+check("png signature", png.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])));
+check("png dimensions", png.readUInt32BE(16) === mock.width && png.readUInt32BE(20) === mock.height, JSON.stringify({ w: png.readUInt32BE(16), h: png.readUInt32BE(20) }));
+check("ascii preview", typeof shot.preview === "string" && shot.preview.split("\n").length >= 14);
+await invoke("rs_stop", { id: opened.id });
+const stopped = await waitFor((e) => e.event === "rs://stopped" && e.payload.session === opened.id, 3000);
+check("stopped event", !!stopped);
+check("list empty", (await invoke("rs_list")).length === 0);
+const rtsp = await (await fetch(base + "/kdock/api/invoke", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cmd: "rs_open", args: { kind: "rtsp", url: "rtsp://x/y" } }) })).json();
+check("rtsp reports unsupported", rtsp.ok === false && /ffmpeg|VNC/i.test(rtsp.error), JSON.stringify(rtsp));
+await rm(shotPath, { force: true });
+await mock.close();
+controller.abort();
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exitCode = failed === 0 ? 0 : 1;

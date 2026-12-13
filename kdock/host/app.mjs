@@ -23,6 +23,7 @@ import { createRuntime } from './runtime.mjs'
 import { createCapture } from './capture.mjs'
 import { createLogic } from './logic.mjs'
 import { createEnv } from './env.mjs'
+import { createRemoteScreen } from './vnc.mjs'
 import { createCommands } from './commands.mjs'
 
 export const DEFAULT_DATA_DIR =
@@ -59,7 +60,8 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   const capture = createCapture({ dataDir, emit: broadcast })
   const logic = createLogic({ dataDir, emit: broadcast })
   const env = createEnv({ dataDir, emit: broadcast })
-  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, env, emit: broadcast, dataDir })
+  const screen = createRemoteScreen({ dataDir, emit: broadcast })
+  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, env, screen, emit: broadcast, dataDir })
   const site = createStaticSite()
 
   /**
@@ -249,6 +251,11 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
       }
       try {
         env.dispose()
+      } catch {
+        /* ignore */
+      }
+      try {
+        screen.dispose()
       } catch {
         /* ignore */
       }

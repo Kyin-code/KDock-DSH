@@ -24,7 +24,7 @@ const POWERSHELL = process.env.SystemRoot
 
 const APP_VERSION = '0.3.69'
 
-export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, env, emit, dataDir }) {
+export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, env, screen, emit, dataDir }) {
   /** @type {Map<number, {host: string, port: number, label: string}>} */
   const tftpSessions = new Map()
   let netfsSequence = 1
@@ -724,9 +724,14 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
       throw new Error('内置浏览器页面在 DSH 版本中由 DSH 自身承载')
     },
   )
-  defAll(['rs_open', 'rs_stop', 'rs_stop_all', 'rs_list', 'rs_pointer', 'rs_key', 'rs_snapshot', 'rs_ffmpeg'], () => {
-    throw new Error('远程屏幕在 DSH 版本中暂未接入')
-  })
+  def('rs_open', (args) => screen.open(args))
+  def('rs_stop', (args) => screen.stop(args.id))
+  def('rs_stop_all', () => screen.stopAll())
+  def('rs_list', () => screen.list())
+  def('rs_pointer', (args) => screen.pointer(args.id, args.x, args.y, args.mask))
+  def('rs_key', (args) => screen.key(args.id, args.keysym, args.down))
+  def('rs_snapshot', (args) => screen.snapshot(args.id, args.save_to))
+  def('rs_ffmpeg', () => screen.ffmpeg())
   def('debug_gdb_start', (args) => gdb.startGdb(args.path, args.args, args.cwd))
   def('debug_gdb_stop', () => gdb.stopGdb())
   def('debug_gdb_cmd', (args) => gdb.gdbCommand(args.line))

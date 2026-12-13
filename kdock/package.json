@@ -33,5 +33,9 @@
         "@deepseek-ai/dsh-client-ui-layout"
       ]
     }
+  },
+  "dependencies": {
+    "des.js": "1.1.0",
+    "jpeg-js": "0.4.4"
   }
 }

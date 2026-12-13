@@ -45,6 +45,7 @@ host/runtime.mjs      pybingraph/angr analyzer process + local HTTP bridge
 host/capture.mjs      Monitor page: tshark discovery/stream, USBPcap state
 host/logic.mjs        Logic page: sigrok-cli device scan + raw capture
 host/env.mjs          Environment page: toolchain detection (install stays manual)
+host/vnc.mjs          Screen share: RFB 3.8 VNC client (JPEG frames, PNG snapshot)
 host/firmware.mjs     .fw package parser/packer (64-byte header + CRC32)
 host/commands.mjs     Tauri-compatible command table
 host/static.mjs       Serves the vendored app under /kdock/
@@ -98,7 +99,8 @@ window chrome.
 | USB capture (USBPcap) | Reports command/driver state; capturing needs the driver and an elevated DSH |
 | Workflow multi-link (`extra_*`) | Implemented: independent connections with `seq://data` / `seq://closed` |
 | Environment setup | Implemented as detection for 19 tools (Python, Git, OpenOCD, Arm GCC, GDB, sigrok, tshark…); installing stays a user action |
-| Screen share/VNC | Not ported (native backends) |
+| Screen share (VNC) | Implemented: None/VNC auth, RAW/CopyRect/DesktopSize, pointer/key, JPEG frames, PNG+ASCII snapshot |
+| Screen share (RTSP/RTMP/H.264) | Not ported (needs ffmpeg decoding) |
 | KDock Agent | Replaced by the DSH Agent + nine `kdock_*` tools |
 
 The DSH Agent tools cover links, ADB, firmware validation, TFTP, flashers, GDB,
@@ -129,6 +131,7 @@ node scripts/test-extras.mjs  http://127.0.0.1:43135   # Workflow extra links + 
 node scripts/test-capture.mjs http://127.0.0.1:43135   # Monitor info/errors (tshark, USBPcap)
 node scripts/test-logic.mjs   http://127.0.0.1:43135   # sigrok device scan + capture (fake CLI on PATH)
 node scripts/test-env.mjs     http://127.0.0.1:43135   # toolchain scan (real local installations)
+node scripts/test-vnc.mjs     http://127.0.0.1:43135   # RFB handshake, JPEG frames, input, snapshot
 node scripts/test-tools.mjs                            # DSH tool schemas, flash + runtime probes
 node scripts/test-ymodem.mjs                            # sender against mock receiver
 ```
