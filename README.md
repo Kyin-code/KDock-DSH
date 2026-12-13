@@ -101,12 +101,13 @@ window chrome.
 | Environment setup | Implemented as detection for 19 tools (Python, Git, OpenOCD, Arm GCC, GDB, sigrok, tshark…); installing stays a user action |
 | Screen share (VNC) | Implemented: None/VNC auth, RAW/CopyRect/DesktopSize, pointer/key, JPEG frames, PNG+ASCII snapshot |
 | Screen share (RTSP/RTMP/H.264) | Implemented via an ffmpeg child process (raw BGRA → JPEG frames) |
-| KDock Agent | Replaced by the DSH Agent + nine `kdock_*` tools |
+| KDock Agent | Replaced by the DSH Agent + eleven `kdock_*` tools |
 
 The DSH Agent tools cover links, ADB, firmware validation, TFTP, flashers, GDB,
 the oscilloscope, device files and the runtime analyzer (`kdock_link`,
 `kdock_adb`, `kdock_firmware_info`, `kdock_tftp_server`, `kdock_flash`,
-`kdock_gdb`, `kdock_scope`, `kdock_device_files`, `kdock_runtime_analyze`).
+`kdock_gdb`, `kdock_scope`, `kdock_device_files`, `kdock_runtime_analyze`,
+`kdock_screen`, `kdock_logic`).
 
 Unimplemented desktop-only commands return a readable error that the KDock UI
 shows as a notice; the rest of the page keeps working.

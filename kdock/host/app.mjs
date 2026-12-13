@@ -197,7 +197,7 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     handle,
     invokeHandler,
     invoke: (cmd, args) => commands.invoke(cmd, args),
-    tools: () => buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, runtime }),
+    tools: () => buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, runtime, screen, logic }),
     dispose() {
       try {
         links.dispose()
@@ -310,7 +310,7 @@ function toolOutput(schema) {
  * Model-facing tools mirroring the KDock capabilities the panel exposes, so the
  * DSH Agent can drive the same live session the user sees.
  */
-export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, runtime }) {
+export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, runtime, screen, logic }) {
   const slotProperty = { type: 'number', description: 'Link slot id; omit for the active main link (#1 by default).' }
   const linkTool = {
     name: 'kdock_link',
@@ -691,6 +691,113 @@ export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, r
     },
   }
 
+  const screenTool = {
+    name: 'kdock_screen',
+    description:
+      'Remote screen sharing from the KDock "Screen" page: open a VNC session (or an RTSP/RTMP/H.264 stream decoded by ffmpeg), grab a PNG snapshot with a coarse ASCII preview so a text model can inspect it, send pointer/key events, list sessions, or stop one.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['open', 'snapshot', 'stop', 'list', 'pointer', 'key'] },
+        kind: { type: 'string', enum: ['vnc', 'rtsp', 'rtmp', 'h264', 'ffmpeg'], description: 'For open: source kind (default vnc).' },
+        host: { type: 'string', description: 'For VNC: host.' },
+        port: { type: 'number', description: 'For VNC: port (default 5900).' },
+        password: { type: 'string', description: 'For VNC: password (VNC auth).' },
+        url: { type: 'string', description: 'For streams: rtsp:// / rtmp:// / local file.' },
+        sizeW: { type: 'number', description: 'For streams: decoded width (default 1280).' },
+        sizeH: { type: 'number', description: 'For streams: decoded height (default 720).' },
+        id: { type: 'number', description: 'Session id for snapshot/stop/pointer/key.' },
+        saveTo: { type: 'string', description: 'For snapshot: PNG path (defaults to the data dir).' },
+        x: { type: 'number', description: 'For pointer: x.' },
+        y: { type: 'number', description: 'For pointer: y.' },
+        mask: { type: 'number', description: 'For pointer: button mask.' },
+        keysym: { type: 'number', description: 'For key: X11 keysym.' },
+        down: { type: 'boolean', description: 'For key: press (true) or release.' },
+      },
+      required: ['action'],
+    },
+    output: toolOutput({ type: 'object', additionalProperties: true }),
+    presentCall(args) {
+      return { card: 'generic', title: `KDock screen ${args.action}`, kind: 'execute', rawInput: args }
+    },
+    async execute(args) {
+      switch (args?.action) {
+        case 'open':
+          return screen.open({
+            kind: args.kind,
+            host: args.host,
+            port: args.port,
+            password: args.password,
+            url: args.url,
+            size_w: args.sizeW,
+            size_h: args.sizeH,
+          })
+        case 'snapshot': {
+          const shot = await screen.snapshot(args.id, args.saveTo)
+          return {
+            path: shot.path,
+            bytes: shot.bytes,
+            w: shot.w,
+            h: shot.h,
+            age_ms: shot.age_ms,
+            preview: shot.preview,
+            hint: shot.hint,
+          }
+        }
+        case 'stop':
+          return screen.stop(args.id)
+        case 'list':
+          return screen.list()
+        case 'pointer':
+          return screen.pointer(args.id, args.x, args.y, args.mask)
+        case 'key':
+          return screen.key(args.id, args.keysym, args.down)
+        default:
+          throw new Error(`unknown kdock_screen action: ${args?.action}`)
+      }
+    },
+  }
+
+  const logicTool = {
+    name: 'kdock_logic',
+    description:
+      'Logic analyzer from the KDock "Logic" page: list sigrok-cli devices with channels and samplerates, or capture raw samples (returned summarized; the panel gets the full base64 buffer).',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['devices', 'capture'] },
+        device: { type: 'string', description: 'For capture: sigrok device id.' },
+        rate: { type: 'number', description: 'For capture: samplerate in Hz.' },
+        samples: { type: 'number', description: 'For capture: number of samples.' },
+        channels: { type: 'array', items: { type: 'string' }, description: 'For capture: channel names.' },
+      },
+      required: ['action'],
+    },
+    output: toolOutput({ type: 'object', additionalProperties: true }),
+    presentCall(args) {
+      return { card: 'generic', title: `KDock logic ${args.action}`, kind: 'execute', rawInput: args }
+    },
+    async execute(args) {
+      if (args?.action === 'devices') return logic.devices()
+      if (args?.action !== 'capture') throw new Error(`unknown kdock_logic action: ${args?.action}`)
+      const result = await logic.capture({
+        device: args.device,
+        rate: args.rate,
+        samples: args.samples,
+        channels: args.channels,
+      })
+      return {
+        rate: result.rate,
+        n: result.n,
+        bps: result.bps,
+        requested: result.requested,
+        channels: result.channels,
+        warning: result.warning,
+        log: result.log,
+      }
+    },
+  }
+
   return [
     linkTool,
     adbTool,
@@ -701,5 +808,7 @@ export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, r
     scopeTool,
     deviceFilesTool,
     runtimeTool,
+    screenTool,
+    logicTool,
   ]
 }
