@@ -4,6 +4,10 @@
  *   node scripts/test-scope.mjs http://127.0.0.1:43135
  */
 import * as net from 'node:net'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const base = process.argv[2] || 'http://127.0.0.1:43135'
 let passed = 0
@@ -112,10 +116,10 @@ async function main() {
 
   const shot = await invoke('scope_screenshot')
   check('screenshot png', shot.bytes >= 8 && String(shot.dataUrl).startsWith('data:image/png;base64,'), JSON.stringify(shot))
-  const saved = await invoke('scope_save_png', { path: 'F:/Kdock_DSH/.devdata/scope-test.png', data_url: shot.dataUrl })
+  const saved = await invoke('scope_save_png', { path: resolve(REPO_ROOT, '.devdata', 'scope-test.png'), dataUrl: shot.dataUrl })
   check('save png', saved.bytes === shot.bytes, JSON.stringify(saved))
 
-  const control = await invoke('scope_control', { channel: 1, scale: 0.5, offset: 0, display: true, timebase: 0.002 })
+  const control = await invoke('scope_control', { args: { channel: 1, scale: 0.5, offset: 0, display: true, timebase: 0.002 } })
   check('control applied', control.applied.length >= 4, JSON.stringify(control.applied))
 
   await invoke('scope_close')

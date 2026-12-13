@@ -22,9 +22,29 @@ export const inject = ['webServer']
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
 const DATA_DIR = process.env.DSH_KDOCK_DATA?.trim() || join(process.env.DSH_HOME || homedir(), 'kdock')
-const IMPL_FILES = ['app.mjs', 'link.mjs', 'commands.mjs', 'static.mjs', 'prefs.mjs'].map((file) =>
-  join(ROOT, 'host', file),
-)
+const IMPL_FILES = [
+  'app.mjs',
+  'link.mjs',
+  'commands.mjs',
+  'static.mjs',
+  'prefs.mjs',
+  'adb.mjs',
+  'tftp.mjs',
+  'ftp.mjs',
+  'ota.mjs',
+  'ymodem.mjs',
+  'device-files.mjs',
+  'svc1.mjs',
+  'scope.mjs',
+  'flash.mjs',
+  'debug.mjs',
+  'runtime.mjs',
+  'capture.mjs',
+  'logic.mjs',
+  'env.mjs',
+  'vnc.mjs',
+  'firmware.mjs',
+].map((file) => join(ROOT, 'host', file))
 
 async function implementationStamp() {
   let newest = 0

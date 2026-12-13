@@ -29,12 +29,22 @@ const SCRCPY_CANDIDATES = [
   'C:/scrcpy/scrcpy.exe',
 ]
 
+function searchPath(name) {
+  const pathEnv = process.env.PATH ?? ''
+  for (const root of pathEnv.split(';')) {
+    const dir = root.trim()
+    if (!dir) continue
+    const candidate = join(dir, name)
+    if (existsSync(candidate)) return candidate
+  }
+  return ''
+}
+
 function findExecutable(candidates, name) {
   for (const candidate of candidates) {
     if (candidate && existsSync(candidate)) return candidate
   }
-  // Fall back to PATH lookup lazily by returning the bare name.
-  return name
+  return searchPath(name)
 }
 
 export function createAdb({ emit, dataDir }) {
@@ -42,18 +52,20 @@ export function createAdb({ emit, dataDir }) {
   const scrcpy = () => findExecutable(SCRCPY_CANDIDATES, 'scrcpy.exe')
   let mirror = null
   let mirrorSession = 0
+  let scrcpyChild = null
 
   function run(args, { timeout = 20_000 } = {}) {
     return new Promise((resolvePromise, rejectPromise) => {
-      if (!existsSync(adb())) {
+      const exe = adb()
+      if (!exe) {
         rejectPromise(
           new Error(
-            '没找到 adb.exe —— 到「环境配置 → Android Platform Tools（adb）」点一键安装，或把 platform-tools 目录加到 PATH。',
+            '没找到 adb.exe —— 到「环境配置 → Android Platform Tools（adb）」安装，或把 platform-tools 目录加到 PATH。',
           ),
         )
         return
       }
-      const child = spawn(adb(), args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+      const child = spawn(exe, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
       const out = []
       const err = []
       child.stdout.on('data', (chunk) => out.push(chunk))
@@ -88,8 +100,10 @@ export function createAdb({ emit, dataDir }) {
   return {
     async status() {
       try {
-        if (!existsSync(adb())) {
-          return { ok: false, path: '', version: '', scrcpy: existsSync(scrcpy()) ? scrcpy() : null }
+        const exe = adb()
+        const scrcpyPath = scrcpy() || null
+        if (!exe) {
+          return { ok: false, path: '', version: '', scrcpy: scrcpyPath }
         }
         const result = await run(['version'], { timeout: 8000 })
         const version =
@@ -99,9 +113,9 @@ export function createAdb({ emit, dataDir }) {
             ?.trim() ?? ''
         return {
           ok: true,
-          path: adb(),
+          path: exe,
           version,
-          scrcpy: existsSync(scrcpy()) ? scrcpy() : null,
+          scrcpy: scrcpyPath,
         }
       } catch (error) {
         return { ok: false, path: '', version: '', scrcpy: null, error: error.message }
@@ -216,15 +230,30 @@ export function createAdb({ emit, dataDir }) {
 
     async screenshot(serial, saveTo) {
       const png = await new Promise((resolvePromise, rejectPromise) => {
-        if (!existsSync(adb())) return rejectPromise(new Error('没找到 adb.exe'))
-        const child = spawn(adb(), deviceArgs(serial, 'exec-out', 'screencap', '-p'), {
+        const exe = adb()
+        if (!exe) return rejectPromise(new Error('没找到 adb.exe'))
+        const child = spawn(exe, deviceArgs(serial, 'exec-out', 'screencap', '-p'), {
           windowsHide: true,
           stdio: ['ignore', 'pipe', 'pipe'],
         })
         const chunks = []
+        const timer = setTimeout(() => {
+          try {
+            child.kill()
+          } catch {
+            /* ignore */
+          }
+          rejectPromise(new Error('adb screencap 超时'))
+        }, 20_000)
         child.stdout.on('data', (chunk) => chunks.push(chunk))
-        child.on('error', rejectPromise)
-        child.on('close', () => resolvePromise(Buffer.concat(chunks)))
+        child.on('error', (error) => {
+          clearTimeout(timer)
+          rejectPromise(error)
+        })
+        child.on('close', () => {
+          clearTimeout(timer)
+          resolvePromise(Buffer.concat(chunks))
+        })
       })
       await mkdir(dirname(String(saveTo)), { recursive: true })
       await writeFile(saveTo, png)
@@ -244,7 +273,7 @@ export function createAdb({ emit, dataDir }) {
           args.push('text', String(text ?? ''))
           break
         case 'key':
-          args.push('keyevent', String(a))
+          args.push('keyevent', String(a ?? text ?? ''))
           break
         default:
           throw new Error(`不支持的输入类型: ${kind}`)
@@ -302,15 +331,28 @@ export function createAdb({ emit, dataDir }) {
 
     async screenshotRaw(serial) {
       return new Promise((resolvePromise, rejectPromise) => {
-        if (!existsSync(adb())) return rejectPromise(new Error('没找到 adb.exe'))
-        const child = spawn(adb(), deviceArgs(serial, 'exec-out', 'screencap', '-p'), {
+        const exe = adb()
+        if (!exe) return rejectPromise(new Error('没找到 adb.exe'))
+        const child = spawn(exe, deviceArgs(serial, 'exec-out', 'screencap', '-p'), {
           windowsHide: true,
           stdio: ['ignore', 'pipe', 'pipe'],
         })
         const chunks = []
+        const timer = setTimeout(() => {
+          try {
+            child.kill()
+          } catch {
+            /* ignore */
+          }
+          rejectPromise(new Error('adb screencap 超时'))
+        }, 15_000)
         child.stdout.on('data', (chunk) => chunks.push(chunk))
-        child.on('error', rejectPromise)
+        child.on('error', (error) => {
+          clearTimeout(timer)
+          rejectPromise(error)
+        })
         child.on('close', () => {
+          clearTimeout(timer)
           const data = Buffer.concat(chunks)
           if (data.length < 24) return rejectPromise(new Error('设备没有返回画面'))
           const width = data.readUInt32BE(16)
@@ -321,26 +363,45 @@ export function createAdb({ emit, dataDir }) {
     },
 
     scrcpyState() {
-      return { running: false, path: existsSync(scrcpy()) ? scrcpy() : null }
+      const running = !!scrcpyChild && scrcpyChild.exitCode === null && !scrcpyChild.killed
+      if (!running) scrcpyChild = null
+      return { running, path: scrcpy() || null }
     },
 
     scrcpyRun(serial, args) {
-      if (!existsSync(scrcpy())) throw new Error('没找到 scrcpy.exe（可放到 PATH 或 C:/scrcpy/scrcpy.exe）')
-      const child = spawn(scrcpy(), serial ? ['-s', String(serial), ...String(args ?? '').split(/\s+/).filter(Boolean)] : [], {
+      const exe = scrcpy()
+      if (!exe) throw new Error('没找到 scrcpy.exe（可放到 PATH 或 C:/scrcpy/scrcpy.exe）')
+      this.scrcpyStop()
+      const extra = String(args ?? '').split(/\s+/).filter(Boolean)
+      const fullArgs = serial ? ['-s', String(serial), ...extra] : extra
+      const child = spawn(exe, fullArgs, {
         windowsHide: false,
         detached: true,
         stdio: 'ignore',
+      })
+      scrcpyChild = child
+      child.on('close', () => {
+        if (scrcpyChild === child) scrcpyChild = null
       })
       child.unref()
       return { pid: child.pid ?? 0 }
     },
 
     scrcpyStop() {
+      if (scrcpyChild) {
+        try {
+          scrcpyChild.kill()
+        } catch {
+          /* ignore */
+        }
+        scrcpyChild = null
+      }
       return null
     },
 
     dispose() {
       this.mirrorStop()
+      this.scrcpyStop()
     },
   }
 }

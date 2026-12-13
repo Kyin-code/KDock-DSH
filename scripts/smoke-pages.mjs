@@ -1,8 +1,11 @@
 import { chromium } from 'playwright-core'
 import fs from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const base = process.argv[2] || 'http://127.0.0.1:43131'
-const outDir = process.argv[3] || 'F:/Kdock_DSH/.shots/pages'
+const outDir = process.argv[3] || resolve(REPO_ROOT, '.shots', 'pages')
 fs.mkdirSync(outDir, { recursive: true })
 
 const browser = await chromium.launch({ channel: 'msedge', headless: true })

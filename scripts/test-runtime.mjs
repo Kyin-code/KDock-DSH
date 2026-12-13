@@ -1,10 +1,12 @@
 ﻿import { spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+const HERE = dirname(fileURLToPath(import.meta.url));
 const base = process.argv[2] || "http://127.0.0.1:43141";
-const dir = "F:/Kdock_DSH/.devdata/runtime-test";
+const dir = resolve(HERE, "..", ".devdata", "runtime-test");
 mkdirSync(dir, { recursive: true });
-const gen = spawnSync(process.execPath, ["F:/Kdock_DSH/scripts/make-test-elf.mjs", join(dir, "sample-arm.elf")], { encoding: "utf8" });
+const gen = spawnSync(process.execPath, [join(HERE, "make-test-elf.mjs"), join(dir, "sample-arm.elf")], { encoding: "utf8" });
 console.log(gen.stdout.trim() || gen.stderr.trim());
 let passed = 0, failed = 0;
 const check = (n, ok, d = "") => { if (ok) { passed++; console.log("  ok   " + n); } else { failed++; console.log("  FAIL " + n + " " + d); } };

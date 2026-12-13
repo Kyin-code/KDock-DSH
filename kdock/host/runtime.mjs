@@ -14,12 +14,10 @@
  * the same.
  */
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs'
 import * as http from 'node:http'
 import * as net from 'node:net'
-import { openSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { homedir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 function readVersion(path) {
   try {
@@ -37,12 +35,14 @@ function candidateRoots(dataDir) {
   }
   push(process.env.DSH_KDOCK_BINGRAPH)
   push(join(dataDir, 'bingraph'))
-  push('D:/KDock/KDock/resources/bingraph')
-  push('C:/KDock/resources/bingraph')
   push(resolve(process.cwd(), '..', 'KDock', 'resources', 'bingraph'))
   push(resolve(process.cwd(), 'resources', 'bingraph'))
   for (const base of [process.env.ProgramFiles, process.env.LOCALAPPDATA]) {
     if (base) push(join(base, 'KDock', 'resources', 'bingraph'))
+  }
+  for (const drive of ['C:', 'D:', 'E:', 'F:']) {
+    push(join(`${drive}/`, 'KDock', 'resources', 'bingraph'))
+    push(join(`${drive}/`, 'KDock', 'KDock', 'resources', 'bingraph'))
   }
   return [...new Set(roots)]
 }
@@ -149,7 +149,6 @@ function getJson(port, path, timeoutMs = 180_000) {
 
 export function createRuntime({ dataDir, emit }) {
   let current = null
-  let sequence = 0
 
   function logPath() {
     const dir = join(dataDir, 'logs')
@@ -193,18 +192,27 @@ export function createRuntime({ dataDir, emit }) {
           const logFile = logPath()
           const out = openSync(logFile, 'a')
           const args = [join(analyzer.root, 'run.py'), '--root', root, 'server', '--port', String(port)]
-          const child = spawn(analyzer.python, args, {
-            windowsHide: true,
-            cwd: analyzer.root,
-            stdio: ['ignore', 'ignore', out],
-            env: {
-              ...process.env,
-              BINGRAPH_NATIVE_BLOB_SPECS: blobSpec ?? '',
-              BINGRAPH_NATIVE_VECTOR_BASE: vectorBase ?? '',
-              RTDB_BASE: rtdbDir(dataDir),
-              PYTHONIOENCODING: 'utf-8',
-            },
-          })
+          let child
+          try {
+            child = spawn(analyzer.python, args, {
+              windowsHide: true,
+              cwd: analyzer.root,
+              stdio: ['ignore', 'ignore', out],
+              env: {
+                ...process.env,
+                BINGRAPH_NATIVE_BLOB_SPECS: blobSpec ?? '',
+                BINGRAPH_NATIVE_VECTOR_BASE: vectorBase ?? '',
+                RTDB_BASE: rtdbDir(dataDir),
+                PYTHONIOENCODING: 'utf-8',
+              },
+            })
+          } finally {
+            try {
+              closeSync(out)
+            } catch {
+              /* ignore */
+            }
+          }
           const handle = { child, port, root, blobSpec, vectorBase, analyzer }
           const deadline = Date.now() + 45_000
           const poll = async () => {

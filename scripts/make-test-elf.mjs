@@ -2,7 +2,9 @@
  * Build a minimal ARM ELF32 executable used to exercise the runtime analyzer
  * without hardware/toolchains: two functions, one BL edge, symbols + sections.
  */
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const BASE = 0x08000000
 const TEXT_OFF = 0x100
@@ -88,6 +90,9 @@ section(2, 7, 2, 0, 0, SYMTAB_OFF, symtab.length, 3, 1, 4, 16) // .symtab -> .st
 section(3, 15, 3, 0, 0, STRTAB_OFF, strtab.length, 0, 0, 1, 0) // .strtab
 section(4, 23, 3, 0, 0, SHSTRTAB_OFF, shstrtab.length, 0, 0, 1, 0) // .shstrtab
 
-const target = process.argv[2] || 'F:/Kdock_DSH/.devdata/runtime-test/sample-arm.elf'
+const target =
+  process.argv[2] ||
+  resolve(dirname(fileURLToPath(import.meta.url)), '..', '.devdata', 'runtime-test', 'sample-arm.elf')
+mkdirSync(dirname(target), { recursive: true })
 writeFileSync(target, out)
 console.log(`wrote ${target} (${out.length} bytes, entry 0x${ENTRY.toString(16)})`)

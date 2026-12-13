@@ -185,16 +185,23 @@ export function createEnv({ dataDir, emit }) {
   const downloadDir = join(dataDir, 'downloads')
   let cache = { at: 0, value: null }
 
-  async function scanOne(tool) {
+  async function scanOne(tool, customDir) {
     let path = ''
-    for (const pattern of tool.globs ?? []) {
-      path = await findGlob(pattern)
-      if (path) break
+    if (customDir && tool.exe) {
+      const direct = join(customDir, tool.exe)
+      if (existsSync(direct)) path = direct
+    }
+    if (!path) {
+      for (const pattern of tool.globs ?? []) {
+        path = await findGlob(pattern)
+        if (path) break
+      }
     }
     if (!path && tool.exe) {
       path = searchPath(tool.exe)
       if (!path) {
-        for (const dir of ['C:/Program Files', 'C:/Program Files (x86)', 'D:/env', 'D:/ENV', 'F:/ENV']) {
+        const roots = [customDir, 'C:/Program Files', 'C:/Program Files (x86)', 'D:/env', 'D:/ENV', 'F:/ENV'].filter(Boolean)
+        for (const dir of roots) {
           if (existsSync(join(dir, tool.exe))) {
             path = join(dir, tool.exe)
             break
@@ -230,18 +237,18 @@ export function createEnv({ dataDir, emit }) {
   }
 
   return {
-    async scan({ force = false } = {}) {
-      if (!force && cache.value && Date.now() - cache.at < CACHE_MS) return cache.value
-      const items = []
-      for (const tool of TOOLS) items.push(await scanOne(tool))
+    async scan({ force = false, dir = '' } = {}) {
+      const customDir = typeof dir === 'string' && dir.trim() ? dir.trim() : ''
+      if (!force && !customDir && cache.value && Date.now() - cache.at < CACHE_MS) return cache.value
+      const items = await Promise.all(TOOLS.map((tool) => scanOne(tool, customDir)))
       const value = {
         items,
         missingRequired: items.filter((item) => item.required && !item.installed).map((item) => item.id),
         outdated: [],
         downloadDir,
-        envDir,
+        envDir: customDir || envDir,
       }
-      cache = { at: Date.now(), value }
+      if (!customDir) cache = { at: Date.now(), value }
       emit('env://scan', { total: items.length, installed: items.filter((item) => item.installed).length })
       return value
     },

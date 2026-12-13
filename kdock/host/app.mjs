@@ -98,21 +98,31 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
 
   /** @param {Request} request */
   function eventStream(request) {
+    /** @type {NodeJS.Timeout | undefined} */
+    let keepAlive
+    /** @type {ReadableStreamDefaultController<string> | undefined} */
+    let streamController
+    const cleanup = () => {
+      if (keepAlive) {
+        clearInterval(keepAlive)
+        keepAlive = undefined
+      }
+      if (streamController) sse.delete(streamController)
+    }
     const stream = new ReadableStream({
       start(controller) {
+        streamController = controller
         sse.add(controller)
         controller.enqueue(': kdock bridge connected\n\n')
-        const keepAlive = setInterval(() => {
+        keepAlive = setInterval(() => {
           try {
             controller.enqueue(': keep-alive\n\n')
           } catch {
-            clearInterval(keepAlive)
-            sse.delete(controller)
+            cleanup()
           }
         }, 25_000)
         const close = () => {
-          clearInterval(keepAlive)
-          sse.delete(controller)
+          cleanup()
           try {
             controller.close()
           } catch {
@@ -121,8 +131,8 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
         }
         request.signal?.addEventListener?.('abort', close, { once: true })
       },
-      cancel(controller) {
-        sse.delete(controller)
+      cancel() {
+        cleanup()
       },
     })
     return new Response(stream, {
@@ -315,7 +325,7 @@ export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, r
   const linkTool = {
     name: 'kdock_link',
     description:
-      'Operate a KDock transport link from the KDock panel: list or enumerate serial ports, open a serial/TCP/UDP/SSH endpoint, write data, read the recent transfer log, read counters, or close the link. Use kdock_ports first to discover serial ports. Writes execute immediately on the device.',
+      'Operate a KDock transport link from the KDock panel: list or enumerate serial ports, open a serial/TCP/UDP/SSH endpoint, write data, read the recent transfer log, read counters, or close the link. Use action "ports" first to discover serial ports. Writes execute immediately on the device.',
     parameters: {
       type: 'object',
       properties: {

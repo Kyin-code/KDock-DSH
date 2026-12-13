@@ -5,10 +5,24 @@
  *
  *   node scripts/test-packaged.mjs
  */
+import { existsSync } from 'node:fs'
 import * as http from 'node:http'
-import { pathToFileURL } from 'node:url'
+import { homedir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const PKG_DIR = process.argv[2] || 'C:/Users/任开炎/AppData/Roaming/dsh-desktop/harness/profiles/web/node_modules/@local/kdock'
+const REPO_PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'kdock')
+const INSTALLED_PKG = join(
+  process.env.APPDATA || join(homedir(), 'AppData', 'Roaming'),
+  'dsh-desktop',
+  'harness',
+  'profiles',
+  'web',
+  'node_modules',
+  '@local',
+  'kdock',
+)
+const PKG_DIR = process.argv[2] || (existsSync(join(INSTALLED_PKG, 'index.js')) ? INSTALLED_PKG : REPO_PKG)
 let passed = 0
 let failed = 0
 

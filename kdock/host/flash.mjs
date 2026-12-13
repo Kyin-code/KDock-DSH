@@ -79,12 +79,19 @@ function runCapture(exe, args, timeout = 8000) {
 }
 
 async function findOpenocd(override) {
-  const candidates = [
-    override,
-    whichSync('openocd'),
-    join('D:', 'env', 'openocd', 'OpenOCD-20260302-0.12.0', 'bin', 'openocd.exe'),
-  ]
-  let exe = await firstExisting(candidates)
+  let exe = ''
+  let from = ''
+  if (override && existsSync(override)) {
+    exe = override
+    from = 'manual'
+  }
+  if (!exe) {
+    const inPath = whichSync('openocd')
+    if (inPath) {
+      exe = inPath
+      from = 'path'
+    }
+  }
   if (!exe) {
     for (const root of TOOL_ROOTS) {
       try {
@@ -94,6 +101,7 @@ async function findOpenocd(override) {
           const found = await firstExisting([join(root, entry.name, 'bin', 'openocd.exe')])
           if (found) {
             exe = found
+            from = 'auto'
             break
           }
         }
@@ -112,16 +120,29 @@ async function findOpenocd(override) {
     join(dirname(exe), 'scripts'),
   ]
   const scripts = await firstExisting(scriptsCandidates)
-  return { exe, found: true, from: 'path', version, scripts }
+  return { exe, found: true, from, version, scripts }
 }
 
-async function findTool(names, extraPaths = []) {
+async function findTool(names, extraPaths = [], override) {
   let exe = ''
-  for (const name of names) {
-    exe = whichSync(name)
-    if (exe) break
+  let from = ''
+  if (override && existsSync(override)) {
+    exe = override
+    from = 'manual'
   }
-  if (!exe) exe = await firstExisting(extraPaths)
+  if (!exe) {
+    for (const name of names) {
+      exe = whichSync(name)
+      if (exe) {
+        from = 'path'
+        break
+      }
+    }
+  }
+  if (!exe) {
+    exe = await firstExisting(extraPaths)
+    if (exe) from = 'auto'
+  }
   if (!exe) return { exe: '', found: false, from: '', version: '' }
   let version = ''
   for (const args of [['--version'], ['-version'], ['-?']]) {
@@ -131,7 +152,7 @@ async function findTool(names, extraPaths = []) {
       break
     }
   }
-  return { exe, found: true, from: 'path', version }
+  return { exe, found: true, from, version }
 }
 
 export function createFlash({ emit }) {
@@ -153,17 +174,20 @@ export function createFlash({ emit }) {
         return typeof value === 'string' && value.trim() ? value.trim() : undefined
       }
       const openocd = await findOpenocd(override('openocd'))
-      const jlink = await findTool(['JLink', 'JLinkExe', 'JLink.exe'], [
-        'C:/Program Files/SEGGER/JLink/JLink.exe',
-        'C:/Program Files (x86)/SEGGER/JLink/JLink.exe',
-      ])
-      const stm32cli = await findTool(['STM32_Programmer_CLI'], [
-        'C:/Program Files/STMicroelectronics/STM32Cube/STM32CubeProgrammer/bin/STM32_Programmer_CLI.exe',
-      ])
-      const pyocd = await findTool(['pyocd'])
-      const esptool = await findTool(['esptool', 'esptool.py', 'esptool.exe'])
-      const wchlink = await findTool(['wch-link', 'wlink', 'WCH-LinkUtility'])
-      const aurix = await findTool(['AURIXFlasher', 'AURIXFlasher.exe'])
+      const jlink = await findTool(
+        ['JLink', 'JLinkExe', 'JLink.exe'],
+        ['C:/Program Files/SEGGER/JLink/JLink.exe', 'C:/Program Files (x86)/SEGGER/JLink/JLink.exe'],
+        override('jlink'),
+      )
+      const stm32cli = await findTool(
+        ['STM32_Programmer_CLI'],
+        ['C:/Program Files/STMicroelectronics/STM32Cube/STM32CubeProgrammer/bin/STM32_Programmer_CLI.exe'],
+        override('stm32cli'),
+      )
+      const pyocd = await findTool(['pyocd'], [], override('pyocd'))
+      const esptool = await findTool(['esptool', 'esptool.py', 'esptool.exe'], [], override('esptool'))
+      const wchlink = await findTool(['wch-link', 'wlink', 'WCH-LinkUtility'], [], override('wchlink'))
+      const aurix = await findTool(['AURIXFlasher', 'AURIXFlasher.exe'], [], override('aurix'))
       return {
         openocd: { ...openocd, scripts: openocd.scripts },
         jlink,
@@ -176,15 +200,19 @@ export function createFlash({ emit }) {
     },
 
     async scripts(kind, scriptsDir) {
-      const toolKind = String(kind ?? 'openocd').toLowerCase()
+      const toolKind = String(kind ?? 'all').toLowerCase()
       let root = String(scriptsDir ?? '').trim()
-      if (!root && toolKind === 'openocd') {
+      if (!root && (toolKind === 'openocd' || toolKind === 'all' || toolKind === 'target' || toolKind === 'board' || toolKind === 'interface')) {
         const openocd = await findOpenocd()
         root = openocd.scripts
       }
       if (!root || !existsSync(root)) return []
+      const groups =
+        toolKind === 'target' || toolKind === 'board' || toolKind === 'interface'
+          ? [toolKind]
+          : ['interface', 'target', 'board']
       const rows = []
-      for (const group of ['interface', 'target', 'board']) {
+      for (const group of groups) {
         const dir = join(root, group)
         let entries = []
         try {
@@ -194,9 +222,10 @@ export function createFlash({ emit }) {
         }
         for (const entry of entries) {
           if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.cfg')) continue
+          const fullPath = join(dir, entry.name)
           let desc = ''
           try {
-            const text = await readFile(join(dir, entry.name), 'utf8')
+            const text = await readFile(fullPath, 'utf8')
             const comment = text
               .split(/\r?\n/)
               .map((line) => line.trim())
@@ -205,7 +234,7 @@ export function createFlash({ emit }) {
           } catch {
             /* unreadable file */
           }
-          rows.push({ name: entry.name, desc, group })
+          rows.push({ name: entry.name.replace(/\.cfg$/i, ''), desc, group, path: fullPath })
         }
       }
       rows.sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name))

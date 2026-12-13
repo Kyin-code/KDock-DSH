@@ -12,10 +12,9 @@ export function createDebug({ emit }) {
   let gdb = null
   let server = null
 
-  function streamLines(stream, event, label) {
+  function streamLines(stream, event) {
     const reader = createInterface({ input: stream })
     reader.on('line', (line) => emit(event, line))
-    reader.on('close', () => emit(event, `\n[kdock] ${label}输出流结束（进程可能已退出）`))
   }
 
   function alive(handle) {
@@ -34,11 +33,14 @@ export function createDebug({ emit }) {
         stdio: ['pipe', 'pipe', 'pipe'],
       })
       gdb = child
-      streamLines(child.stdout, 'debug://gdb', 'gdb ')
-      streamLines(child.stderr, 'debug://gdb', 'gdb ')
+      streamLines(child.stdout, 'debug://gdb')
+      streamLines(child.stderr, 'debug://gdb')
       child.on('error', (error) => emit('debug://gdb', `[kdock] 启动 gdb 失败: ${error.message}`))
       child.on('close', () => {
-        if (gdb === child) gdb = null
+        if (gdb === child) {
+          gdb = null
+          emit('debug://gdb', '\n[kdock] gdb 输出流结束（进程可能已退出）')
+        }
       })
       emit('debug://gdb', `[kdock] 已启动 ${exe}（MI 模式）`)
       return null
@@ -86,11 +88,14 @@ export function createDebug({ emit }) {
         stdio: ['ignore', 'pipe', 'pipe'],
       })
       server = child
-      streamLines(child.stdout, 'debug://server', 'GDB Server ')
-      streamLines(child.stderr, 'debug://server', 'GDB Server ')
+      streamLines(child.stdout, 'debug://server')
+      streamLines(child.stderr, 'debug://server')
       child.on('error', (error) => emit('debug://server', `[kdock] 启动 ${exe} 失败: ${error.message}`))
       child.on('close', () => {
-        if (server === child) server = null
+        if (server === child) {
+          server = null
+          emit('debug://server', '\n[kdock] GDB Server 输出流结束（进程可能已退出）')
+        }
       })
       emit('debug://server', `[kdock] 已启动 ${exe}`)
       return null

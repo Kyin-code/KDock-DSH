@@ -16,14 +16,61 @@
   'use strict'
   if (window.__TAURI_INTERNALS__) return
 
-  // Follow the DSH locale for the first launch. KDock's own language switcher
-  // persists to `kdock_lang`, so an explicit in-app choice keeps winning.
+  // Follow the DSH locale & theme for the first launch (before the user picks
+  // an explicit preference inside KDock). KDock persists its own switches to
+  // `kdock_lang` and `kdock_theme` / `kdock_theme_studio`.
+  var searchParams
+  var hostTheme = ''
   try {
-    var requestedLanguage = new URLSearchParams(window.location.search).get('lang')
+    searchParams = new URLSearchParams(window.location.search)
+    var requestedLanguage = searchParams.get('lang')
     if ((requestedLanguage === 'zh' || requestedLanguage === 'en') && !window.localStorage.getItem('kdock_lang')) {
       window.localStorage.setItem('kdock_lang', requestedLanguage)
     }
+    var requestedTheme = searchParams.get('theme')
+    if (requestedTheme === 'light' || requestedTheme === 'dark') {
+      hostTheme = requestedTheme
+      if (!window.localStorage.getItem('kdock_dsh_theme_pinned')) {
+        applyEmbeddedTheme(requestedTheme === 'dark', false)
+      }
+    }
   } catch (_) {}
+
+  function applyEmbeddedTheme(isDark, pin) {
+    var mode = isDark ? 'dark' : 'light'
+    var preset = isDark ? 'obsidian' : 'porcelain'
+    try {
+      var raw = window.localStorage.getItem('kdock_theme_studio')
+      var studio = raw ? JSON.parse(raw) : {}
+      if (!studio || typeof studio !== 'object') studio = {}
+      studio.mode = mode
+      if (!studio.darkPreset) studio.darkPreset = 'obsidian'
+      if (!studio.lightPreset) studio.lightPreset = 'porcelain'
+      preset = isDark ? studio.darkPreset : studio.lightPreset
+      window.localStorage.setItem('kdock_theme_studio', JSON.stringify(studio))
+      window.localStorage.setItem('kdock_theme', mode)
+      if (pin) window.localStorage.setItem('kdock_dsh_theme_pinned', '1')
+    } catch (_) {}
+    var root = document.documentElement
+    root.dataset.dshTheme = mode
+    root.dataset.theme = mode
+    root.dataset.resolvedTheme = mode
+    root.dataset.preset = preset
+    root.style.colorScheme = mode
+    updateThemeButton()
+    if (pin && typeof invoke === 'function') {
+      invoke('ui_prefs_get', {})
+        .then(function (prefs) {
+          if (!prefs || typeof prefs !== 'object') return
+          prefs.theme = mode
+          if (prefs.themeStudio && typeof prefs.themeStudio === 'object') {
+            prefs.themeStudio.mode = mode
+          }
+          return invoke('ui_prefs_set', { prefs: prefs })
+        })
+        .catch(function () {})
+    }
+  }
 
   var API = '/kdock/api'
   var callbacks = new Map()
@@ -196,15 +243,38 @@
       body: JSON.stringify({ cmd: cmd, args: args === undefined ? null : args }),
     })
       .then(function (response) {
-        return response.json()
+        return response.text().then(function (text) {
+          var parsed
+          try {
+            parsed = text ? JSON.parse(text) : null
+          } catch (_) {
+            throw new Error('KDock bridge returned HTTP ' + response.status)
+          }
+          if (!response.ok && (!parsed || typeof parsed.error !== 'string')) {
+            throw new Error('KDock bridge returned HTTP ' + response.status)
+          }
+          return parsed
+        })
       })
       .then(function (result) {
         if (result && result.ok && cmd === 'env_scan' && result.value) {
           // DSH does not bundle installers: stop the desktop startup check from
           // demanding "required" tools (its bundled Python already covers the
           // analyzer need) while keeping the install buttons visible.
-          for (const item of result.value.items || []) item.required = false
+          for (var i = 0; i < (result.value.items || []).length; i += 1) {
+            result.value.items[i].required = false
+          }
           result.value.missingRequired = []
+        }
+        if (result && result.ok && cmd === 'ui_prefs_get' && result.value && typeof result.value === 'object') {
+          try {
+            if (hostTheme && !window.localStorage.getItem('kdock_dsh_theme_pinned')) {
+              result.value.theme = hostTheme
+              if (result.value.themeStudio && typeof result.value.themeStudio === 'object') {
+                result.value.themeStudio.mode = hostTheme
+              }
+            }
+          } catch (_) {}
         }
         if (result && result.ok) return result.value
         throw (result && result.error) || 'KDock bridge request failed'
@@ -456,14 +526,14 @@
         return newKind
       }
       case 'kb_page_activate': {
-        var activated = String(args.kind || pageOf(args.id || '').kind)
+        var activated = String(args.kind || args.page || pageOf(args.id || '').kind)
         pageOf(activated)
         browser.active = activated
         emitBrowser('kb://active', activated)
         return null
       }
       case 'kb_page_close': {
-        var closing = String(args.kind || '')
+        var closing = String(args.kind || args.page || args.id || '')
         var closingPage = browser.pages[closing]
         if (!closingPage) return null
         if (closingPage.frame) closingPage.frame.remove()
@@ -600,12 +670,154 @@
     var data = message.data
     if (!data || data.__kdockDsh !== true) return
     if (data.type === 'theme') {
-      document.documentElement.dataset.dshTheme = data.dark ? 'dark' : 'light'
-      document.documentElement.style.colorScheme = data.dark ? 'dark' : 'light'
+      hostTheme = data.dark ? 'dark' : 'light'
+      if (!window.localStorage.getItem('kdock_dsh_theme_pinned')) {
+        applyEmbeddedTheme(!!data.dark, false)
+      }
       dispatch('dsh://theme', { dark: !!data.dark })
     }
     if (data.type === 'panel-visibility') {
       dispatch('dsh://panel-visibility', { visible: !!data.visible })
     }
   })
+
+  // ---------------------------------------------------------------- embedded UI enhancements
+  var SUN_SVG =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+  var MOON_SVG =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>'
+
+  function isZh() {
+    var lang = document.documentElement.dataset.lang || window.localStorage.getItem('kdock_lang') || 'zh'
+    return String(lang).toLowerCase().indexOf('zh') === 0
+  }
+
+  function currentIsLight() {
+    var root = document.documentElement
+    if (root.dataset.resolvedTheme) return root.dataset.resolvedTheme === 'light'
+    if (root.dataset.theme === 'light') return true
+    if (root.dataset.theme === 'dark') return false
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+  }
+
+  function updateThemeButton() {
+    var btn = document.getElementById('kdock-dsh-theme-btn')
+    if (!btn) return
+    var light = currentIsLight()
+    btn.innerHTML = light ? MOON_SVG : SUN_SVG
+    var label = light
+      ? isZh()
+        ? '切换到暗色主题'
+        : 'Switch to dark theme'
+      : isZh()
+        ? '切换到亮色主题'
+        : 'Switch to light theme'
+    btn.title = label
+    btn.setAttribute('aria-label', label)
+  }
+
+  function updateBridgePill(state) {
+    var pill = document.getElementById('kdock-dsh-pill')
+    if (!pill) return
+    pill.setAttribute('data-state', state)
+    var text = pill.querySelector('.kdock-dsh-pill-txt')
+    if (text) {
+      if (state === 'online') text.textContent = 'DSH'
+      else if (state === 'connecting') text.textContent = isZh() ? 'DSH 重连中' : 'DSH reconnecting'
+      else text.textContent = isZh() ? 'DSH 离线' : 'DSH offline'
+    }
+    pill.title =
+      state === 'online'
+        ? isZh()
+          ? 'DSH 桥接在线 · 11 个 Agent 工具就绪'
+          : 'DSH bridge online · 11 Agent tools ready'
+        : isZh()
+          ? 'DSH 桥接连接状态：' + state
+          : 'DSH bridge status: ' + state
+  }
+
+  function pruneDesktopMenuChrome() {
+    var roots = document.querySelectorAll('#tb-menu .tb-menu-root')
+    roots.forEach(function (root) {
+      var btn = root.querySelector('.tb-menu-btn')
+      if (!btn) return
+      var label = (btn.textContent || '').trim()
+      if (label === '窗口' || label === 'Window') {
+        root.setAttribute('data-dsh-hidden', '1')
+      }
+    })
+  }
+
+  function mountEmbeddedChrome() {
+    var right = document.querySelector('#titlebar .tb-right')
+    if (right && !document.getElementById('kdock-dsh-pill')) {
+      var pill = document.createElement('span')
+      pill.id = 'kdock-dsh-pill'
+      pill.className = 'kdock-dsh-pill'
+      pill.setAttribute('data-state', connectionState)
+      pill.innerHTML = '<span class="kdock-dsh-dot" aria-hidden="true"></span><span class="kdock-dsh-pill-txt">DSH</span>'
+      var anchor = document.getElementById('tb-params') || document.getElementById('tb-settings')
+      right.insertBefore(pill, anchor || null)
+      updateBridgePill(connectionState)
+      stateListeners.add(updateBridgePill)
+    }
+
+    if (right && !document.getElementById('kdock-dsh-theme-btn')) {
+      var btn = document.createElement('button')
+      btn.id = 'kdock-dsh-theme-btn'
+      btn.type = 'button'
+      btn.className = 'kdock-dsh-theme-btn'
+      btn.addEventListener('click', function () {
+        applyEmbeddedTheme(currentIsLight(), true)
+      })
+      var settingsBtn = document.getElementById('tb-settings')
+      right.insertBefore(btn, settingsBtn || null)
+      updateThemeButton()
+    }
+
+    var menu = document.getElementById('tb-menu')
+    if (menu) {
+      pruneDesktopMenuChrome()
+      new MutationObserver(pruneDesktopMenuChrome).observe(menu, { childList: true, subtree: true })
+    }
+
+    // Filter desktop-only menu items ("退出 KDock" / "Quit KDock") when dropdowns open
+    new MutationObserver(function () {
+      document.querySelectorAll('.tb-menu-pop .tb-menu-item').forEach(function (item) {
+        var text = (item.textContent || '').trim()
+        if (text.indexOf('退出 KDock') === 0 || text.indexOf('Quit KDock') === 0) {
+          var prev = item.previousElementSibling
+          if (prev && prev.classList.contains('tb-menu-sep')) prev.style.display = 'none'
+          item.style.display = 'none'
+        }
+      })
+    }).observe(document.body, { childList: true })
+
+    // Keep the theme toggle icon in sync if the user changes theme inside Theme Studio
+    new MutationObserver(function () {
+      updateThemeButton()
+      updateBridgePill(connectionState)
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-resolved-theme', 'data-lang'],
+    })
+
+    // If the user switches to the legacy Agent pane via shortcut, show a helpful DSH notice
+    var agentPane = document.querySelector('[data-work="agent"]')
+    if (agentPane && !document.getElementById('kdock-dsh-agent-notice')) {
+      var notice = document.createElement('div')
+      notice.id = 'kdock-dsh-agent-notice'
+      notice.className = 'kdock-dsh-agent-notice'
+      notice.innerHTML = isZh()
+        ? '<strong>已由 DSH Agent 接管</strong>KDock 内置 Agent 在插件版中已由左侧 <b>DSH 会话</b> 替代。直接在 DSH 对话中下达调试指令，Agent 可通过 <code>kdock_link</code>、<code>kdock_flash</code>、<code>kdock_gdb</code>、<code>kdock_scope</code>、<code>kdock_runtime_analyze</code> 等 11 个工具直接操作当前工作台。'
+        : '<strong>Powered by DSH Agent</strong>KDock’s built-in Agent is replaced by the main <b>DSH conversation</b>. Ask the DSH Agent directly — it drives this live workbench through eleven <code>kdock_*</code> tools.'
+      agentPane.prepend(notice)
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountEmbeddedChrome, { once: true })
+  } else {
+    mountEmbeddedChrome()
+  }
 })()

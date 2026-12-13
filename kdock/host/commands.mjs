@@ -237,7 +237,7 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   def('plugin:fs|read_text_file', async (args) => readFile(String(args?.path), 'utf8'))
   def('plugin:fs|read_file', async (args) => {
     const bytes = await readFile(String(args?.path))
-    return new Uint8Array(bytes)
+    return Array.from(bytes)
   })
   def('plugin:fs|write_text_file', async (args) => {
     const file = String(args?.path)
@@ -302,29 +302,34 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   })
 
   // ---------------------------------------------------------------- links
+  const slotOf = (args) => args?.slotId ?? args?.slot_id
   def('list_ports', () => links.listPorts())
-  def('open_transport', (args) => links.open(args.slot_id, args.endpoint))
-  def('close_transport', (args) => links.close(args.slot_id))
-  def('write_data', (args) => links.write(args.slot_id, args.payload, args.mode, args.line_ending, args.raw))
-  def('set_serial_signals', (args) => links.signals(args.slot_id, args.dtr, args.rts))
-  def('get_log', (args) => links.log(args.slot_id))
-  def('clear_log', (args) => links.clearLog(args.slot_id))
-  def('get_stats', (args) => links.stats(args.slot_id))
-  def('save_session', (args) => links.saveSession(args.slot_id, args.path))
-  def('load_session', (args) => links.loadSession(args.slot_id, args.path))
-  def('export_csv', (args) => links.exportCsv(args.slot_id, args.path))
-  def('sync_session_archive', (args) => links.saveSession(args.slot_id, join(String(args.dir), `${String(args.file_stem)}.jsonl`)))
-  def('main_slot_ensure', (args) => links.ensure(args.slot_id))
-  def('main_slot_activate', (args) => links.activate(args.slot_id))
-  def('main_slot_remove', (args) => links.remove(args.slot_id))
+  def('open_transport', (args) => links.open(slotOf(args), args.endpoint))
+  def('close_transport', (args) => links.close(slotOf(args)))
+  def('write_data', (args) =>
+    links.write(slotOf(args), args.payload, args.mode, args.lineEnding ?? args.line_ending, args.raw),
+  )
+  def('set_serial_signals', (args) => links.signals(slotOf(args), args.dtr, args.rts))
+  def('get_log', (args) => links.log(slotOf(args)))
+  def('clear_log', (args) => links.clearLog(slotOf(args)))
+  def('get_stats', (args) => links.stats(slotOf(args)))
+  def('save_session', (args) => links.saveSession(slotOf(args), args.path))
+  def('load_session', (args) => links.loadSession(slotOf(args), args.path))
+  def('export_csv', (args) => links.exportCsv(slotOf(args), args.path))
+  def('sync_session_archive', (args) =>
+    links.saveSession(slotOf(args), join(String(args.dir), `${String(args.fileStem ?? args.file_stem ?? 'session')}.jsonl`)),
+  )
+  def('main_slot_ensure', (args) => links.ensure(slotOf(args)))
+  def('main_slot_activate', (args) => links.activate(slotOf(args)))
+  def('main_slot_remove', (args) => links.remove(slotOf(args)))
   def('main_slots_list', () => links.list())
   def('poll_timeout_ms', () => links.pollTimeout())
-  def('get_rx_framing', (args) => links.framing(args.slot_id))
-  def('set_rx_framing', (args) => links.setFraming(args.slot_id, args.mode, args.gap_ms))
-  def('set_ascii_mode', (args) => links.setAscii(args.slot_id, args.enabled))
+  def('get_rx_framing', (args) => links.framing(slotOf(args)))
+  def('set_rx_framing', (args) => links.setFraming(slotOf(args), args.mode, args.gapMs ?? args.gap_ms))
+  def('set_ascii_mode', (args) => links.setAscii(slotOf(args), args.enabled))
   def('set_auto_reconnect', () => null)
   def('replay_plan', (args) => {
-    const log = links.log(args.slot_id)
+    const log = links.log(slotOf(args))
     const speed = Number(args.speed) > 0 ? Number(args.speed) : 1
     const gaps = []
     for (let index = 1; index < log.length; index += 1) {
@@ -370,7 +375,7 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   // ---------------------------------------------------------------- files
   def('file_read_text', async (args) => {
     const path = String(args.path)
-    const cap = Number(args.max_bytes) || 16 * 1024 * 1024
+    const cap = Number(args.maxBytes ?? args.max_bytes) || 16 * 1024 * 1024
     const info = await stat(path)
     if (!info.isFile()) throw new Error('这不是一个文件')
     if (info.size > cap) throw new Error(`文件太大（${(info.size / 1048576).toFixed(1)} MB）`)
@@ -420,14 +425,43 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
     await mkdir(path, { recursive: true })
     return path
   })
+  def('bg_load_image', async (args) => {
+    const path = String(args.path ?? '').trim()
+    if (!path) throw new Error('图片路径不能为空')
+    const ext = extname(path).toLowerCase()
+    const mimeMap = {
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.webp': 'image/webp',
+      '.gif': 'image/gif',
+      '.bmp': 'image/bmp',
+      '.avif': 'image/avif',
+    }
+    const mime = mimeMap[ext]
+    if (!mime) throw new Error(`不支持的图片格式: ${ext || '(无扩展名)'}`)
+    const info = await stat(path)
+    if (info.size > 24 * 1024 * 1024) throw new Error('图片过大（上限 24 MB）')
+    const bytes = await readFile(path)
+    return { path, name: basename(path), mime, b64: bytes.toString('base64') }
+  })
+  def('bg_list_images', async (args) => {
+    const dir = String(args.dir ?? '').trim()
+    if (!dir) return []
+    const entries = await readdir(dir, { withFileTypes: true })
+    return entries
+      .filter((entry) => entry.isFile() && /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(entry.name))
+      .map((entry) => join(dir, entry.name))
+      .sort()
+  })
   def('local_run', async (args) => {
-    const timeout = Number(args.timeout_ms) || 20_000
+    const timeout = Number(args.timeoutMs ?? args.timeout_ms) || 20_000
     const result = await run(process.env.ComSpec || 'cmd.exe', ['/D', '/S', '/C', String(args.cmd ?? '')], { timeout })
     return { code: result.code, stdout: result.stdout, stderr: result.stderr }
   })
 
   // ---------------------------------------------------------------- system probes
-  def('env_scan', (args) => env.scan({ force: args.force }))
+  def('env_scan', (args) => env.scan({ force: args.force, dir: args.dir }))
   def('env_install', (args) => env.install(args.id))
   def('runtime_analyzer_status', () => runtime.status())
   def('runtime_prepare', () => runtime.prepare())
@@ -436,10 +470,10 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
       root: args.root,
       filepath: args.filepath,
       scope: args.scope,
-      blobBase: args.blob_base,
-      blobArch: args.blob_arch,
-      blobEntry: args.blob_entry,
-      vectorBase: args.vector_base,
+      blobBase: args.blobBase ?? args.blob_base,
+      blobArch: args.blobArch ?? args.blob_arch,
+      blobEntry: args.blobEntry ?? args.blob_entry,
+      vectorBase: args.vectorBase ?? args.vector_base,
     }),
   )
   def('runtime_stop', () => runtime.stop())
@@ -477,7 +511,9 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   def('cmsis_probe_detail', () => null)
   def('set_close_to_tray', () => null)
   def('extra_open', (args) => links.extraOpen(args.endpoint))
-  def('extra_write', (args) => links.extraWrite(args.id, args.payload, args.mode, args.line_ending, args.raw))
+  def('extra_write', (args) =>
+    links.extraWrite(args.id, args.payload, args.mode, args.lineEnding ?? args.line_ending, args.raw),
+  )
   def('extra_close', (args) => links.extraClose(args.id))
   def('extra_list', () => links.extraList())
   def('plugin:autostart|is_enabled', () => false)
@@ -523,8 +559,8 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   def('scope_waveform', (args) => scope.wave(args.channel, args.points, args.mode))
   def('scope_wave', () => scope.wave(1, 1200, 'NORM'))
   def('scope_screenshot', (args) => scope.screenshot(args.path))
-  def('scope_save_png', (args) => scope.savePng(args.path, args.data_url))
-  def('scope_control', (args) => scope.control(args.payload ?? args))
+  def('scope_save_png', (args) => scope.savePng(args.path, args.dataUrl ?? args.data_url))
+  def('scope_control', (args) => scope.control(args.args ?? args.payload ?? args))
 
   // ---------------------------------------------------------------- upgrade / flash / adb
   def('upgrade_state', () => ota.state())
@@ -548,7 +584,7 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
     else throw new Error('没有固件内容：请选择 .fw 文件')
     const name = String(args.name ?? args.path ?? 'firmware.fw')
     parseFirmware(data, name)
-    const result = await ota.start({ name, data, slot: Number(args.slot_id) || 1 })
+    const result = await ota.start({ name, data, slot: Number(slotOf(args)) || 1 })
     emit('upgrade://cleanup', { name, ok: true })
     return result
   })
@@ -598,9 +634,11 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   })
   def('netfs_get', async (args) => {
     const id = Number(args.id)
-    const saveTo = String(args.save_to ?? '')
+    const saveTo = String(args.saveTo ?? args.save_to ?? '')
     if (!saveTo) throw new Error('下载路径不能为空')
-    const explicit = args.tftp_host ? { host: String(args.tftp_host), port: Number(args.tftp_port) || 69 } : null
+    const tftpHost = args.tftpHost ?? args.tftp_host
+    const tftpPort = args.tftpPort ?? args.tftp_port
+    const explicit = tftpHost ? { host: String(tftpHost), port: Number(tftpPort) || 69 } : null
     const session = explicit ?? tftpSessions.get(id)
     if (session) {
       const data = await tftp.get(session.host, session.port, String(args.path))
@@ -615,8 +653,10 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   })
   def('netfs_put', async (args) => {
     const id = Number(args.id)
-    const data = Buffer.from(Array.isArray(args.data) ? args.data : [], 'utf8')
-    const explicit = args.tftp_host ? { host: String(args.tftp_host), port: Number(args.tftp_port) || 69 } : null
+    const data = Array.isArray(args.data) ? Buffer.from(args.data) : Buffer.from(String(args.data ?? ''), 'utf8')
+    const tftpHost = args.tftpHost ?? args.tftp_host
+    const tftpPort = args.tftpPort ?? args.tftp_port
+    const explicit = tftpHost ? { host: String(tftpHost), port: Number(tftpPort) || 69 } : null
     const session = explicit ?? tftpSessions.get(id)
     if (session) {
       const result = await tftp.put(session.host, session.port, String(args.path), data)
@@ -634,24 +674,24 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   def('netfs_delete', (args) => {
     const id = Number(args.id)
     if (tftpSessions.has(id)) throw new Error('TFTP 不支持删除')
-    return ftp.remove(id, args.path, args.is_dir)
+    return ftp.remove(id, args.path, args.isDir ?? args.is_dir)
   })
   def('netfs_rename', (args) => {
     const id = Number(args.id)
     if (tftpSessions.has(id)) throw new Error('TFTP 不支持改名')
     return ftp.rename(id, args.from, args.to)
   })
-  def('device_list', (args) => deviceFiles.list(args.path, args.slot_id))
-  def('device_pull', (args) => deviceFiles.pull(args.path, args.save_to, args.slot_id))
+  def('device_list', (args) => deviceFiles.list(args.path, slotOf(args)))
+  def('device_pull', (args) => deviceFiles.pull(args.path, args.saveTo ?? args.save_to, slotOf(args)))
   def('device_upload', async (args) => {
     let data
     if (Array.isArray(args.data) && args.data.length > 0) data = Buffer.from(args.data)
     else if (args.local) data = await readFile(String(args.local))
     else throw new Error('本地文件是空的')
-    return deviceFiles.upload(args.path, data, args.slot_id)
+    return deviceFiles.upload(args.path, data, slotOf(args))
   })
   def('flash_tools', (args) => flash.tools(args.overrides))
-  def('flash_scripts', (args) => flash.scripts(args.kind, args.scripts_dir))
+  def('flash_scripts', (args) => flash.scripts(args.kind, args.scriptsDir ?? args.scripts_dir))
   def('flash_run', (args) => flash.run(args.exe, args.args))
   def('flash_stop', () => flash.stop())
   def('flash_jlink_devices', (args) => flash.jlinkDevices(args.path, args.exe))
@@ -667,13 +707,13 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   def('adb_connect', (args) => adb.connect(String(args.host ?? ''), Number(args.port) || undefined))
   def('adb_pair', (args) => adb.pair(String(args.host ?? ''), args.port, args.code))
   def('adb_disconnect', (args) => adb.disconnect(String(args.host ?? ''), Number(args.port) || undefined))
-  def('adb_shell', (args) => adb.shell(args.serial, args.cmd, Number(args.timeout_ms) || 20_000))
+  def('adb_shell', (args) => adb.shell(args.serial, args.cmd, Number(args.timeoutMs ?? args.timeout_ms) || 20_000))
   def('adb_push', (args) => adb.push(args.serial, args.local, args.remote))
-  def('adb_pull', (args) => adb.pull(args.serial, args.remote, args.save_to))
+  def('adb_pull', (args) => adb.pull(args.serial, args.remote, args.saveTo ?? args.save_to))
   def('adb_install', (args) => adb.install(args.serial, args.apk, args.reinstall))
   def('adb_uninstall', (args) => adb.uninstall(args.serial, args.pkg))
   def('adb_packages', (args) => adb.packages(args.serial, args.filter))
-  def('adb_screenshot', (args) => adb.screenshot(args.serial, args.save_to))
+  def('adb_screenshot', (args) => adb.screenshot(args.serial, args.saveTo ?? args.save_to))
   def('adb_mirror_start', (args) =>
     adb.mirrorStart(args.serial, args.fps, args.quality, args.scale),
   )
@@ -693,7 +733,7 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   defAll(['kb_pages'], () => [])
   defAll(['kb_current_url', 'kb_url', 'kb_source', 'kb_read_dom', 'kb_snapshot', 'kb_network'], () => '')
   def('browser_open_external', async (args) => {
-    const url = String(args.url ?? '')
+    const url = String(args.path ?? args.url ?? '').trim()
     if (!/^https?:\/\//i.test(url)) throw new Error('只接受 http(s) 地址')
     spawn(process.env.ComSpec || 'cmd.exe', ['/D', '/S', '/C', 'start', '', url], {
       windowsHide: true,
@@ -730,7 +770,7 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   def('rs_list', () => screen.list())
   def('rs_pointer', (args) => screen.pointer(args.id, args.x, args.y, args.mask))
   def('rs_key', (args) => screen.key(args.id, args.keysym, args.down))
-  def('rs_snapshot', (args) => screen.snapshot(args.id, args.save_to))
+  def('rs_snapshot', (args) => screen.snapshot(args.id, args.saveTo ?? args.save_to))
   def('rs_ffmpeg', () => screen.ffmpeg())
   def('debug_gdb_start', (args) => gdb.startGdb(args.path, args.args, args.cwd))
   def('debug_gdb_stop', () => gdb.stopGdb())
@@ -824,9 +864,27 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
     kind: '',
     events: 0,
   }))
+  def('agent_sessions', () => [
+    {
+      id: 'dsh-agent',
+      title: 'DSH Agent',
+      created: 0,
+      updated: 0,
+      provider_id: '',
+      model: '',
+      reasoning_effort: '',
+      workspace: dataDir,
+      turns: 0,
+      ws: 'default',
+      last_tokens: 0,
+      total_prompt: 0,
+      total_completion: 0,
+      total_cache_hit: 0,
+      total_cache_miss: 0,
+    },
+  ])
   defAll(
     [
-      'agent_sessions',
       'agent_workspaces',
       'agent_skills',
       'agent_slash_list',
