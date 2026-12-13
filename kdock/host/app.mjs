@@ -17,6 +17,8 @@ import { createFtpManager } from './ftp.mjs'
 import { createOta } from './ota.mjs'
 import { createDeviceFiles } from './device-files.mjs'
 import { createScope } from './scope.mjs'
+import { createFlash } from './flash.mjs'
+import { createDebug } from './debug.mjs'
 import { createCommands } from './commands.mjs'
 
 export const DEFAULT_DATA_DIR =
@@ -47,7 +49,9 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   const ota = createOta({ links, emit: broadcast })
   const deviceFiles = createDeviceFiles({ links })
   const scope = createScope()
-  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, emit: broadcast, dataDir })
+  const flash = createFlash({ emit: broadcast })
+  const gdb = createDebug({ emit: broadcast })
+  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, emit: broadcast, dataDir })
   const site = createStaticSite()
 
   /**
@@ -212,6 +216,16 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
       }
       try {
         scope.close()
+      } catch {
+        /* ignore */
+      }
+      try {
+        flash.dispose()
+      } catch {
+        /* ignore */
+      }
+      try {
+        gdb.dispose()
       } catch {
         /* ignore */
       }

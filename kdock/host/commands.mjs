@@ -24,7 +24,7 @@ const POWERSHELL = process.env.SystemRoot
 
 const APP_VERSION = '0.3.69'
 
-export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, emit, dataDir }) {
+export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, emit, dataDir }) {
   /** @type {Map<number, {host: string, port: number, label: string}>} */
   const tftpSessions = new Map()
   let netfsSequence = 1
@@ -644,19 +644,17 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
     else throw new Error('本地文件是空的')
     return deviceFiles.upload(args.path, data, args.slot_id)
   })
-  def('flash_tools', () => ({}))
-  def('flash_scripts', () => [])
+  def('flash_tools', (args) => flash.tools(args.overrides))
+  def('flash_scripts', (args) => flash.scripts(args.kind, args.scripts_dir))
+  def('flash_run', (args) => flash.run(args.exe, args.args))
+  def('flash_stop', () => flash.stop())
+  def('flash_jlink_devices', (args) => flash.jlinkDevices(args.path, args.exe))
+  def('pyocd_targets', (args) => flash.pyocdTargets(args.exe))
   def('flash_cfg_text', async (args) => {
     const path = String(args.path ?? '')
     if (!/\.cfg$/i.test(path)) throw new Error('只接受 .cfg 文件')
     return readFile(path, 'utf8')
   })
-  def('flash_run', () => {
-    throw new Error('外部烧录器尚未接入 DSH 版本')
-  })
-  def('flash_stop', () => null)
-  def('flash_jlink_devices', () => [])
-  def('pyocd_targets', () => [])
   def('adb_status', () => adb.status())
   def('adb_devices', () => adb.devices())
   def('adb_mdns', () => adb.mdns())
@@ -726,9 +724,12 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   defAll(['rs_open', 'rs_stop', 'rs_stop_all', 'rs_list', 'rs_pointer', 'rs_key', 'rs_snapshot', 'rs_ffmpeg'], () => {
     throw new Error('远程屏幕在 DSH 版本中暂未接入')
   })
-  defAll(['debug_gdb_start', 'debug_gdb_stop', 'debug_gdb_cmd', 'debug_server_start', 'debug_server_stop', 'debug_status'], () => {
-    throw new Error('GDB 调试在 DSH 版本中暂未接入')
-  })
+  def('debug_gdb_start', (args) => gdb.startGdb(args.path, args.args, args.cwd))
+  def('debug_gdb_stop', () => gdb.stopGdb())
+  def('debug_gdb_cmd', (args) => gdb.gdbCommand(args.line))
+  def('debug_server_start', (args) => gdb.startServer(args.program, args.args, args.cwd))
+  def('debug_server_stop', () => gdb.stopServer())
+  def('debug_status', () => gdb.status())
 
   // ---------------------------------------------------------------- agent / mcp / skills
   def('agent_config_get', () => ({

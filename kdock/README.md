@@ -43,7 +43,10 @@ locale/             Plugin-manager metadata (en / zh)
 | `.fw` validation/packing | Implemented (`host/firmware.mjs`) |
 | Serial `.fw` online upgrade | Implemented, YMODEM (`host/ota.mjs`, `host/ymodem.mjs`) |
 | Oscilloscope (RIGOL DS1000Z SCPI) | Implemented (`host/scope.mjs`) |
-| Firmware runtime graph, sigrok capture, network OTA, screen share, flashers, GDB | Not ported (native backends) |
+| External flashers (OpenOCD / J-Link / pyOCD / esptool / …) | Implemented discovery + live run (`host/flash.mjs`) |
+| GDB (MI) and GDB Server | Implemented (`host/debug.mjs`) |
+| Embedded browser page | Implemented in the bridge as a real iframe layer |
+| Firmware runtime graph, sigrok capture, network OTA, screen share | Not ported (native backends) |
 | KDock's built-in Agent | Replaced by the DSH Agent + `kdock_*` tools |
 
 ## Notes
