@@ -24,7 +24,7 @@ const POWERSHELL = process.env.SystemRoot
 
 const APP_VERSION = '0.3.69'
 
-export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, emit, dataDir }) {
+export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, emit, dataDir }) {
   /** @type {Map<number, {host: string, port: number, label: string}>} */
   const tftpSessions = new Map()
   let netfsSequence = 1
@@ -427,14 +427,20 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   })
 
   // ---------------------------------------------------------------- system probes
-  def('runtime_analyzer_status', () => ({
-    installed: false,
-    path: null,
-    running: false,
-    port: null,
-    python: 'not bundled (DSH edition)',
-    version: 'pybingraph-native (not ported)',
-  }))
+  def('runtime_analyzer_status', () => runtime.status())
+  def('runtime_prepare', () => runtime.prepare())
+  def('runtime_analyze', (args) =>
+    runtime.analyze({
+      root: args.root,
+      filepath: args.filepath,
+      scope: args.scope,
+      blobBase: args.blob_base,
+      blobArch: args.blob_arch,
+      blobEntry: args.blob_entry,
+      vectorBase: args.vector_base,
+    }),
+  )
+  def('runtime_stop', () => runtime.stop())
   def('workspace_git', async (args) => {
     const path = String(args.path ?? '')
     if (!existsSync(path)) return { repo: false, error: '目录不存在' }

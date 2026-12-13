@@ -48,8 +48,9 @@ locale/             Plugin-manager metadata (en / zh)
 | External flashers (OpenOCD / J-Link / pyOCD / esptool / …) | Implemented discovery + live run (`host/flash.mjs`) |
 | GDB (MI) and GDB Server | Implemented (`host/debug.mjs`) |
 | Embedded browser page | Implemented in the bridge as a real iframe layer |
-| Firmware runtime graph, sigrok capture, network OTA, screen share | Not ported (native backends) |
-| KDock's built-in Agent | Replaced by the DSH Agent + `kdock_*` tools |
+| Firmware runtime graph | Implemented via the installed pybingraph/angr analyzer (`host/runtime.mjs`) |
+| Logic analyzer real-device capture, screen share | Not ported (native backends) |
+| KDock's built-in Agent | Replaced by the DSH Agent + nine `kdock_*` tools |
 
 ## Notes
 

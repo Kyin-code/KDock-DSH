@@ -38,6 +38,10 @@ host/device-files.mjs cshell `ls` / `get -t base64` / `put -t base64` device fil
 host/ymodem.mjs       YMODEM sender (CRC16, retries, EOT)
 host/ota.mjs          Serial `.fw` online upgrade (YMODEM + upgrade command)
 host/scope.mjs        RIGOL DS1000Z SCPI: info, waveform, measurements, screenshot
+host/flash.mjs        External flasher discovery, OpenOCD cfg library, live runs
+host/debug.mjs        GDB (MI) and GDB Server process bridge
+host/svc1.mjs         SVC1/SVR1 service channel: TCP device files + network OTA
+host/runtime.mjs      pybingraph/angr analyzer process + local HTTP bridge
 host/firmware.mjs     .fw package parser/packer (64-byte header + CRC32)
 host/commands.mjs     Tauri-compatible command table
 host/static.mjs       Serves the vendored app under /kdock/
@@ -85,15 +89,15 @@ window chrome.
 | External flashers (OpenOCD / J-Link / STM32CubeProgrammer / pyOCD / esptool / WCH-Link / AURIX) | Implemented: discovery, OpenOCD cfg library, live `flash://log` stream, stop |
 | GDB (MI) + GDB Server processes | Implemented: start/stop, command console, line streaming |
 | Embedded browser page | Implemented in the bridge: real iframe navigation, page tabs, same-origin DOM read/click/fill |
-| Firmware runtime graph (bundled Python/angr) | Not ported |
+| Firmware runtime graph (pybingraph/angr) | Implemented by driving the installed analyzer (`DSH_KDOCK_BINGRAPH`, `$DSH_HOME/kdock/bingraph`, or a KDock resources copy) |
 | Logic analyzer real-device capture (sigrok) | UI decoders work; capture not ported |
 | Screen share/VNC | Not ported (native backends) |
-| KDock Agent | Replaced by the DSH Agent + eight `kdock_*` tools |
+| KDock Agent | Replaced by the DSH Agent + nine `kdock_*` tools |
 
 The DSH Agent tools cover links, ADB, firmware validation, TFTP, flashers, GDB,
-the oscilloscope and device files (`kdock_link`, `kdock_adb`,
-`kdock_firmware_info`, `kdock_tftp_server`, `kdock_flash`, `kdock_gdb`,
-`kdock_scope`, `kdock_device_files`).
+the oscilloscope, device files and the runtime analyzer (`kdock_link`,
+`kdock_adb`, `kdock_firmware_info`, `kdock_tftp_server`, `kdock_flash`,
+`kdock_gdb`, `kdock_scope`, `kdock_device_files`, `kdock_runtime_analyze`).
 
 Unimplemented desktop-only commands return a readable error that the KDock UI
 shows as a notice; the rest of the page keeps working.
@@ -113,7 +117,8 @@ node scripts/test-flash.mjs   http://127.0.0.1:43135   # OpenOCD discovery, cfg 
 node scripts/test-debug.mjs   http://127.0.0.1:43135   # real gdb (MI) + GDB Server
 node scripts/test-browser.mjs http://127.0.0.1:43135   # iframe browser page APIs
 node scripts/test-svc.mjs     http://127.0.0.1:43135   # SVC1: TCP device files + network upgrade
-node scripts/test-tools.mjs                            # DSH tool schemas and flash.execute
+node scripts/test-runtime.mjs http://127.0.0.1:43135   # pybingraph analyzer on a crafted ARM ELF
+node scripts/test-tools.mjs                            # DSH tool schemas, flash + runtime probes
 node scripts/test-ymodem.mjs                            # sender against mock receiver
 ```
 

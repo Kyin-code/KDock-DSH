@@ -19,6 +19,7 @@ import { createDeviceFiles } from './device-files.mjs'
 import { createScope } from './scope.mjs'
 import { createFlash } from './flash.mjs'
 import { createDebug } from './debug.mjs'
+import { createRuntime } from './runtime.mjs'
 import { createCommands } from './commands.mjs'
 
 export const DEFAULT_DATA_DIR =
@@ -51,7 +52,8 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   const scope = createScope()
   const flash = createFlash({ emit: broadcast })
   const gdb = createDebug({ emit: broadcast })
-  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, emit: broadcast, dataDir })
+  const runtime = createRuntime({ dataDir, emit: broadcast })
+  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, emit: broadcast, dataDir })
   const site = createStaticSite()
 
   /**
@@ -187,7 +189,7 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     handle,
     invokeHandler,
     invoke: (cmd, args) => commands.invoke(cmd, args),
-    tools: () => buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope }),
+    tools: () => buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, runtime }),
     dispose() {
       try {
         links.dispose()
@@ -226,6 +228,11 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
       }
       try {
         gdb.dispose()
+      } catch {
+        /* ignore */
+      }
+      try {
+        runtime.dispose()
       } catch {
         /* ignore */
       }
@@ -280,7 +287,7 @@ function toolOutput(schema) {
  * Model-facing tools mirroring the KDock capabilities the panel exposes, so the
  * DSH Agent can drive the same live session the user sees.
  */
-export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope }) {
+export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, runtime }) {
   const slotProperty = { type: 'number', description: 'Link slot id; omit for the active main link (#1 by default).' }
   const linkTool = {
     name: 'kdock_link',
@@ -604,5 +611,72 @@ export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope })
     },
   }
 
-  return [linkTool, adbTool, firmwareTool, tftpTool, flashTool, gdbTool, scopeTool, deviceFilesTool]
+  const runtimeTool = {
+    name: 'kdock_runtime_analyze',
+    description:
+      'Analyze a firmware image with the same pybingraph/angr analyzer the KDock runtime page uses: report whether the portable analyzer is installed, analyze an ELF/BIN (function graph, call edges, roots, interrupts) and summarize it, or stop the analyzer process.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['status', 'analyze', 'stop'] },
+        root: { type: 'string', description: 'For analyze: firmware directory.' },
+        filepath: { type: 'string', description: 'For analyze: firmware file name inside root.' },
+        scope: { type: 'string', enum: ['runtime', 'all'], description: 'runtime (entry reachable) or all functions.' },
+        blobBase: { type: 'string', description: 'For raw .bin: load base, e.g. 0x08000000.' },
+        blobArch: { type: 'string', description: 'For raw .bin: arch, default ARMCortexM.' },
+        blobEntry: { type: 'string', description: 'For raw .bin: entry address.' },
+        vectorBase: { type: 'string', description: 'For raw .bin: vector table base.' },
+      },
+      required: ['action'],
+    },
+    output: toolOutput({ type: 'object', additionalProperties: true }),
+    presentCall(args) {
+      return { card: 'generic', title: `KDock runtime ${args.action}`, kind: 'read', rawInput: args }
+    },
+    async execute(args) {
+      if (args?.action === 'status') return runtime.status()
+      if (args?.action === 'stop') return runtime.stop()
+      if (args?.action !== 'analyze') throw new Error(`unknown kdock_runtime_analyze action: ${args?.action}`)
+      const graph = await runtime.analyze({
+        root: args.root,
+        filepath: args.filepath,
+        scope: args.scope,
+        blobBase: args.blobBase,
+        blobArch: args.blobArch,
+        blobEntry: args.blobEntry,
+        vectorBase: args.vectorBase,
+      })
+      const nodes = Array.isArray(graph.nodes) ? graph.nodes : []
+      return {
+        filepath: graph.filepath,
+        entry: graph.entry,
+        entryName: graph.entryName,
+        scope: graph.scope,
+        totalFunctions: graph.totalFunctions,
+        totalCalls: graph.totalCalls,
+        roots: graph.roots,
+        interrupts: graph.interrupts,
+        nodes: nodes.slice(0, 80).map((node) => ({
+          addr: node.addr,
+          name: node.name,
+          size: node.size,
+          blocks: Array.isArray(node.block_nodes) ? node.block_nodes.length : node.blocks,
+          calls: Array.isArray(node.calls) ? node.calls.length : 0,
+        })),
+        truncated: nodes.length > 80,
+      }
+    },
+  }
+
+  return [
+    linkTool,
+    adbTool,
+    firmwareTool,
+    tftpTool,
+    flashTool,
+    gdbTool,
+    scopeTool,
+    deviceFilesTool,
+    runtimeTool,
+  ]
 }
