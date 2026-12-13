@@ -19,6 +19,12 @@ backend with a Node/PowerShell bridge that lives inside the Harness Host.
   is exposed to the DSH Agent through four tools: `kdock_link`, `kdock_adb`,
   `kdock_firmware_info` and `kdock_tftp_server`.
 
+![KDock panel inside DSH](docs/images/dsh-kdock-panel.png)
+
+The panel keeps the upstream KDock layout; the DSH sidebar entry is on the left
+and the transfer page is live — the statistics shown there are the same session
+the DSH Agent can drive through `kdock_link`.
+
 ## Layout
 
 ```text
