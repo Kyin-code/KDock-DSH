@@ -24,7 +24,7 @@ const POWERSHELL = process.env.SystemRoot
 
 const APP_VERSION = '0.3.69'
 
-export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, emit, dataDir }) {
+export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, emit, dataDir }) {
   /** @type {Map<number, {host: string, port: number, label: string}>} */
   const tftpSessions = new Map()
   let netfsSequence = 1
@@ -474,6 +474,10 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   })
   def('cmsis_probe_detail', () => null)
   def('set_close_to_tray', () => null)
+  def('extra_open', (args) => links.extraOpen(args.endpoint))
+  def('extra_write', (args) => links.extraWrite(args.id, args.payload, args.mode, args.line_ending, args.raw))
+  def('extra_close', (args) => links.extraClose(args.id))
+  def('extra_list', () => links.extraList())
   def('plugin:autostart|is_enabled', () => false)
   defAll(['plugin:autostart|enable', 'plugin:autostart|disable'], () => null)
   def('net_interfaces', () => {
@@ -491,16 +495,12 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   })
   def('usb_diag', () => ({ ok: true, note: 'DSH 桥接：USB 诊断在 Windows PowerShell 之外运行' }))
   def('usb_diag_elevated', () => ({ ok: false, note: '不支持提权诊断' }))
-  def('usbpcap_info', () => ({ installed: false }))
-  def('usbpcap_start', () => {
-    throw new Error('USBPcap 抓包未在 DSH 版本中启用')
-  })
-  def('usbpcap_stop', () => null)
-  def('tshark_info', () => ({ installed: false }))
-  def('tshark_start', () => {
-    throw new Error('tshark 抓包未在 DSH 版本中启用')
-  })
-  def('tshark_stop', () => null)
+  def('usbpcap_info', () => capture.usbpcapInfo())
+  def('usbpcap_start', (args) => capture.startUsbpcap(args.device, args.devices))
+  def('usbpcap_stop', () => capture.stopUsbpcap())
+  def('tshark_info', () => capture.tsharkInfo())
+  def('tshark_start', (args) => capture.startTshark(args.iface))
+  def('tshark_stop', () => capture.stopTshark())
   def('netip_status', () => ({ publicIp: null, interfaces: [], note: 'DSH 版本不做公网 IP 监测' }))
   def('netip_settings', () => null)
   def('netip_refresh', () => ({ publicIp: null, interfaces: [] }))

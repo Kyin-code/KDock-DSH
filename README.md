@@ -42,6 +42,7 @@ host/flash.mjs        External flasher discovery, OpenOCD cfg library, live runs
 host/debug.mjs        GDB (MI) and GDB Server process bridge
 host/svc1.mjs         SVC1/SVR1 service channel: TCP device files + network OTA
 host/runtime.mjs      pybingraph/angr analyzer process + local HTTP bridge
+host/capture.mjs      Monitor page: tshark discovery/stream, USBPcap state
 host/firmware.mjs     .fw package parser/packer (64-byte header + CRC32)
 host/commands.mjs     Tauri-compatible command table
 host/static.mjs       Serves the vendored app under /kdock/
@@ -91,6 +92,9 @@ window chrome.
 | Embedded browser page | Implemented in the bridge: real iframe navigation, page tabs, same-origin DOM read/click/fill |
 | Firmware runtime graph (pybingraph/angr) | Implemented by driving the installed analyzer (`DSH_KDOCK_BINGRAPH`, `$DSH_HOME/kdock/bingraph`, or a KDock resources copy) |
 | Logic analyzer real-device capture (sigrok) | UI decoders work; capture not ported |
+| Network capture (tshark) | Implemented when Wireshark is installed: interface list + live `net://cap` records |
+| USB capture (USBPcap) | Reports command/driver state; capturing needs the driver and an elevated DSH |
+| Workflow multi-link (`extra_*`) | Implemented: independent connections with `seq://data` / `seq://closed` |
 | Screen share/VNC | Not ported (native backends) |
 | KDock Agent | Replaced by the DSH Agent + nine `kdock_*` tools |
 
@@ -118,6 +122,8 @@ node scripts/test-debug.mjs   http://127.0.0.1:43135   # real gdb (MI) + GDB Ser
 node scripts/test-browser.mjs http://127.0.0.1:43135   # iframe browser page APIs
 node scripts/test-svc.mjs     http://127.0.0.1:43135   # SVC1: TCP device files + network upgrade
 node scripts/test-runtime.mjs http://127.0.0.1:43135   # pybingraph analyzer on a crafted ARM ELF
+node scripts/test-extras.mjs  http://127.0.0.1:43135   # Workflow extra links + seq:// events
+node scripts/test-capture.mjs http://127.0.0.1:43135   # Monitor info/errors (tshark, USBPcap)
 node scripts/test-tools.mjs                            # DSH tool schemas, flash + runtime probes
 node scripts/test-ymodem.mjs                            # sender against mock receiver
 ```

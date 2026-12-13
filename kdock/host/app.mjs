@@ -20,6 +20,7 @@ import { createScope } from './scope.mjs'
 import { createFlash } from './flash.mjs'
 import { createDebug } from './debug.mjs'
 import { createRuntime } from './runtime.mjs'
+import { createCapture } from './capture.mjs'
 import { createCommands } from './commands.mjs'
 
 export const DEFAULT_DATA_DIR =
@@ -53,7 +54,8 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   const flash = createFlash({ emit: broadcast })
   const gdb = createDebug({ emit: broadcast })
   const runtime = createRuntime({ dataDir, emit: broadcast })
-  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, emit: broadcast, dataDir })
+  const capture = createCapture({ dataDir, emit: broadcast })
+  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, emit: broadcast, dataDir })
   const site = createStaticSite()
 
   /**
@@ -233,6 +235,11 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
       }
       try {
         runtime.dispose()
+      } catch {
+        /* ignore */
+      }
+      try {
+        capture.dispose()
       } catch {
         /* ignore */
       }

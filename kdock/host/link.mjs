@@ -127,6 +127,9 @@ function endpointLabel(endpoint) {
 export function createLinkManager({ emit, dataDir }) {
   /** @type {Map<number, any>} */
   const slots = new Map()
+  /** @type {Map<number, any>} */
+  const extras = new Map()
+  let extraSeq = 1
   let activeId = 1
   let disposed = false
 
@@ -158,6 +161,7 @@ export function createLinkManager({ emit, dataDir }) {
         rxFraming: { mode: 'auto', gap_ms: 20 },
         ascii: false,
         subscribers: new Set(),
+        extra: false,
       }
       slots.set(key, slot)
     }
@@ -208,13 +212,17 @@ export function createLinkManager({ emit, dataDir }) {
     const ts = Date.now()
     slot.log.push({ ts_ms: ts, dir: 'RX', data: bytesToHex(bytes) })
     if (slot.log.length > MAX_LOG_LINES) slot.log.splice(0, slot.log.length - MAX_LOG_LINES)
-    emit('link://data', {
-      slot_id: slot.id,
-      ts_ms: ts,
-      hex: bytesToHex(bytes),
-      text: bytes.toString('utf8'),
-      ascii: asciiColumn(bytes),
-    })
+    if (slot.extra) {
+      emit('seq://data', { id: slot.id, text: bytes.toString('utf8'), hex: bytesToHex(bytes) })
+    } else {
+      emit('link://data', {
+        slot_id: slot.id,
+        ts_ms: ts,
+        hex: bytesToHex(bytes),
+        text: bytes.toString('utf8'),
+        ascii: asciiColumn(bytes),
+      })
+    }
     for (const subscriber of slot.subscribers) {
       try {
         subscriber(bytes)
@@ -225,12 +233,13 @@ export function createLinkManager({ emit, dataDir }) {
   }
 
   function setState(slot, state) {
+    if (slot.extra) return
     emit('link://state', { slot_id: slot.id, state })
   }
 
   function fail(slot, error) {
     const message = error instanceof Error ? error.message : String(error)
-    emit('link://error', { slot_id: slot.id, message })
+    emit(slot.extra ? 'seq://error' : 'link://error', slot.extra ? { id: slot.id, message } : { slot_id: slot.id, message })
   }
 
   function clearEndpoint(slot) {
@@ -288,11 +297,13 @@ export function createLinkManager({ emit, dataDir }) {
   }
 
   function opened(slot) {
-    emit('main://opened', {
-      slot_id: slot.id,
-      by: 'user',
-      endpoint: slot.endpoint,
-    })
+    if (!slot.extra) {
+      emit('main://opened', {
+        slot_id: slot.id,
+        by: 'user',
+        endpoint: slot.endpoint,
+      })
+    }
     setState(slot, 'connected')
     return `已连接 ${slot.label}`
   }
@@ -826,6 +837,47 @@ export function createLinkManager({ emit, dataDir }) {
     async close(id) {
       return close(id)
     },
+    async extraOpen(endpoint) {
+      if (!endpoint || typeof endpoint.mode !== 'string') throw new Error('连接参数缺少 mode')
+      const id = 1000 + extraSeq++
+      const slot = slotOf(id)
+      slot.extra = true
+      extras.set(id, slot)
+      try {
+        await open(id, endpoint)
+        return { id, label: slot.label }
+      } catch (error) {
+        extras.delete(id)
+        slots.delete(id)
+        throw error
+      }
+    },
+    async extraWrite(id, payload, mode, lineEnding, raw) {
+      const key = Number(id)
+      const slot = extras.get(key)
+      if (!slot) throw new Error(`连接 ${id} 不存在（可能已断开）`)
+      const bytes = encodePayload(String(payload ?? ''), String(mode || 'text'), String(lineEnding || 'none'), !!raw)
+      if (bytes.length === 0) throw new Error('没有可发送的内容')
+      await rawWrite(slot, bytes)
+      return bytes.length
+    },
+    async extraClose(id) {
+      const key = Number(id)
+      const slot = extras.get(key)
+      if (!slot) return null
+      extras.delete(key)
+      try {
+        await close(key)
+      } catch {
+        /* already gone */
+      }
+      slots.delete(key)
+      emit('seq://closed', key)
+      return null
+    },
+    extraList() {
+      return [...extras.values()].map((slot) => ({ id: slot.id, label: slot.label }))
+    },
     write,
     signals,
     listPorts,
@@ -862,7 +914,10 @@ export function createLinkManager({ emit, dataDir }) {
       return rawWrite(slot, Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes))
     },
     list() {
-      return [...slots.values()].map(summary).sort((a, b) => a.id - b.id)
+      return [...slots.values()]
+        .filter((slot) => !slot.extra)
+        .map(summary)
+        .sort((a, b) => a.id - b.id)
     },
     ensure(id) {
       const slot = slotOf(id)
