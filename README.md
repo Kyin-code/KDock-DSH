@@ -21,7 +21,7 @@
 
 - **单入口嵌入工作台**：在 DSH 左侧栏注册一个 `kdock` 入口与主面板，自动跟随宿主亮 / 暗主题与语言，并支持顶栏一键切换主题和实时桥接状态提示。
 - **一条链路贯穿调试现场**：串口、TCP/UDP、SSH、设备文件、`.fw` 升级、外部烧录器、GDB、示波器、逻辑分析仪与固件运行结构共享同一套宿主会话，切换面板不断链。
-- **面向 DSH Agent 开放真实设备工具**：隐藏已由宿主替代的独立 Agent 入口，将实时工作台能力通过 11 个 `kdock_*` 工具暴露给 DSH Agent，实现对话与硬件现场联动。
+- **面向 DSH Agent 开放真实设备工具**：隐藏已由宿主替代的独立 Agent 入口，将实时工作台能力通过 13 个 `kdock_*` 工具暴露给 DSH Agent，实现对话与硬件现场联动。
 
 ## 快速开始
 
@@ -58,9 +58,10 @@ node scripts/dev-server.mjs 43135
 | 设备与文件 | TFTP 客户端/服务端、FTP/FTPS（显式/隐式）、cshell 串口设备文件、SVC1 TCP 设备文件 | 已实现 |
 | 固件与烧录 | `.fw` 解析/打包、串口 YMODEM 升级、SVC1 网络升级、OpenOCD/J-Link/STM32 CLI/pyOCD/esptool/WCH-Link/AURIX | 已实现 |
 | 调试与分析 | GDB (MI) + GDB Server、ELF/BIN 运行结构分析（pybingraph / angr） | 已实现（分析器需配置目录） |
-| 仪器与采集 | RIGOL DS1000Z 示波器（SCPI）、sigrok 逻辑分析仪、tshark 抓包、USBPcap 状态检测 | 已实现（依赖本机已装外部工具） |
+| 仪器与采集 | RIGOL DS1000Z 示波器（SCPI）、sigrok 逻辑分析仪、tshark 抓包、USBPcap 抓包（需管理员与驱动） | 已实现（依赖本机已装外部工具） |
 | 画面与工具 | VNC（RFB 3.8）远程控屏、RTSP/RTMP/H.264（FFmpeg）、内嵌浏览器、实时图表、中控编排、批量文本、计算器、数据计算 | 已实现 |
-| Agent 协同 | 通过 11 个 DSH 工具共享同一实时工作台会话 | 已由 DSH Agent 接管 |
+| 网络与诊断 | 顶栏「本机 IP」徽标（点击复制）、公网 IP 归属地（只存国家/城市/运营商）、权限/驱动/设备诊断面板 | 已实现 |
+| Agent 协同 | 通过 13 个 DSH 工具共享同一实时工作台会话 | 已由 DSH Agent 接管 |
 
 > 固件运行结构分析器需准备便携版 `bingraph` 目录（来自上游 KDock 的 `resources/bingraph`），放入 `$DSH_HOME/kdock/bingraph` 或通过环境变量 `DSH_KDOCK_BINGRAPH` 指定路径。
 >
@@ -81,6 +82,29 @@ node scripts/dev-server.mjs 43135
 | `kdock_runtime_analyze` | 调用便携 pybingraph/angr 分析器解析 ELF/BIN 函数调用图 |
 | `kdock_screen` | 打开 VNC 或 FFmpeg 视频流、截取 PNG 与文本预览、发送键鼠事件 |
 | `kdock_logic` | 枚举 sigrok-cli 逻辑分析仪设备并执行原始波形采集 |
+| `kdock_net` | 查询本机 IPv4/IPv6、网卡、默认网关与 DNS；查询/刷新公网 IP 归属地（不返回原始公网地址） |
+| `kdock_system` | 权限、驱动服务、USB 探针、串口、防火墙、TFTP 端口与外部工具的能力矩阵 |
+
+### 本地 IP 与系统诊断
+
+- 顶栏「本机 192.168.x.x」徽标直接来自 `os.networkInterfaces()`，鼠标悬停可看全部地址、网关与 DNS，点击复制；不读取 MAC 地址或主机名。
+- 顶栏盾牌按钮打开「系统与权限诊断」：运行权限、本机 IPv4/网关、串口数量、每项功能的可用状态、驱动服务、USB 设备与注意事项。
+- 公网 IP 只用于顶栏归属地显示：仅保存国家/城市/地区和运营商，**不保存原始公网 IP**，每日最多查询 100 次。
+- Agent 侧可用 `kdock_net` 与 `kdock_system` 完成同样的查询，不需要调用 shell。
+
+### 权限与驱动矩阵
+
+| 场景 | 标准用户 | 说明 |
+| --- | --- | --- |
+| 串口、TCP/UDP/SSH、FTP/FTPS、TFTP、VNC、示波器 | 可用 | TFTP 69 端口可绑定，但 Windows 防火墙可能拦截设备主动连接 |
+| ADB | 工具已装时可用 | Android USB 驱动需提前安装（厂商驱动或 Google USB Driver） |
+| OpenOCD / J-Link / pyOCD / STM32 CLI | 工具已装时可用 | 探头需要 WinUSB/libusbK 或厂商驱动；无需管理员 |
+| sigrok 逻辑分析仪 | 工具已装时可用 | Saleae/DSLogic 等需要 WinUSB/libusbK 驱动 |
+| FFmpeg 屏幕流 | 可用 | 仅网络与 ffmpeg，无需管理员 |
+| USBPcap 抓包 | 需管理员 | 需要 USBPcap 驱动服务 + 管理员权限；插件会尝试枚举 `\\.\USBPcapN` 并给出明确错误 |
+| 安装/更新 USB 驱动、修改防火墙入站规则 | 需管理员 | 建议在 DSH 外部用管理员权限完成一次安装，再回到 DSH |
+
+插件不内置下载器，也不会静默提权；权限不足时相关命令返回可读原因，面板诊断页会标出「需要管理员 / 缺少驱动 / 缺少工具」。
 
 ## 界面展示
 
@@ -106,7 +130,7 @@ node scripts/dev-server.mjs 43135
 
 ```text
 kdock/                  可安装的 DSH 插件包根目录
-  index.js              宿主入口：注册 /kdock 路由与 11 个 DSH Agent 工具
+  index.js              宿主入口：注册 /kdock 路由与 13 个 DSH Agent 工具
   client.js             前端入口：侧边栏图标、主面板 iframe、主题同步与加载态
   cordis.patch.yml      插件挂载补丁声明
   locale/               中英文插件元信息
@@ -124,10 +148,12 @@ kdock/                  可安装的 DSH 插件包根目录
     debug.mjs           GDB (MI) 与 GDB Server 进程桥接
     scope.mjs           RIGOL DS1000Z SCPI 示波器桥接
     runtime.mjs         pybingraph/angr 便携固件分析器桥接
-    capture.mjs         tshark / USBPcap 监听桥接
+    capture.mjs         tshark / USBPcap 监听桥接（含 USBPcap pcap 解析）
     logic.mjs           sigrok-cli 逻辑分析仪桥接
     vnc.mjs             RFB 3.8 VNC 客户端与 FFmpeg 流解码
     env.mjs             本机 19 项工具链并发检测
+    net.mjs             本机网络地址、网关/DNS 与公网归属地
+    sysinfo.mjs         权限、驱动服务、USB 设备与能力矩阵诊断
     static.mjs          静态资源托管与嵌入式 UI 样式注入
     prefs.mjs           原子写入 UI 偏好存储
     *.ps1               Windows 串口中继、端口枚举与原生文件对话框
@@ -156,6 +182,7 @@ node scripts/test-runtime.mjs      http://127.0.0.1:43135
 node scripts/test-extras.mjs       http://127.0.0.1:43135
 node scripts/test-capture.mjs      http://127.0.0.1:43135
 node scripts/test-env.mjs          http://127.0.0.1:43135
+node scripts/test-net.mjs          http://127.0.0.1:43135
 node scripts/test-ui-theme.mjs http://127.0.0.1:43135  # light/dark embedded UI
 node scripts/test-vnc.mjs          http://127.0.0.1:43135
 
@@ -167,6 +194,14 @@ node scripts/test-packaged.mjs ./kdock
 
 - `test-ota.mjs` 与 `test-device-files.mjs` 通过 TCP 模拟串口旧协议，启动 `dev-server.mjs` 前需设置环境变量 `KDOCK_OTA_YMODEM_OVER_TCP=1` 与 `KDOCK_DEVICE_FILES_FORCE_CSHELL=1`（真实硬件走串口时无需设置）。
 - `test-logic.mjs` 与 `test-ffmpeg.mjs` 可配合 `scripts/fixtures/` 下的模拟 CLI（使用 `gcc -std=c99` 编译后加入 `PATH`）进行无硬件回归测试。
+
+## 脱敏与隐私
+
+- 仓库内容不含账号、口令、Token、API Key、个人邮箱、真实姓名或本机绝对路径；示例地址一律使用 `127.0.0.1` 与保留网段。
+- 面板只读取本机网卡地址、网关与 DNS；**不读取 MAC 地址、主机名、用户名、设备序列号**。
+- 公网 IP 归属地只持久化国家/城市/地区/运营商，不落盘原始公网地址；每日查询上限 100 次。
+- 诊断结果只包含驱动服务名、设备友好名和 VID:PID，不包含设备实例路径。
+- 文档截图已按独立运行界面截取并检查，未包含账号、会话标题、个人目录或令牌信息。
 
 ## 开源依赖与许可
 

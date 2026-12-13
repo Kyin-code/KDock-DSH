@@ -729,11 +729,254 @@
     pill.title =
       state === 'online'
         ? isZh()
-          ? 'DSH 桥接在线 · 11 个 Agent 工具就绪'
-          : 'DSH bridge online · 11 Agent tools ready'
+          ? 'DSH 桥接在线 · 13 个 Agent 工具就绪'
+          : 'DSH bridge online · 13 Agent tools ready'
         : isZh()
           ? 'DSH 桥接连接状态：' + state
           : 'DSH bridge status: ' + state
+  }
+
+  function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text)
+    } catch (_) {}
+    try {
+      var area = document.createElement('textarea')
+      area.value = text
+      area.style.position = 'fixed'
+      area.style.opacity = '0'
+      document.body.appendChild(area)
+      area.select()
+      document.execCommand('copy')
+      area.remove()
+      return Promise.resolve()
+    } catch (_) {
+      return Promise.reject()
+    }
+  }
+
+  function refreshLocalIp() {
+    invoke('net_info')
+      .then(function (info) {
+        var ip = info && info.primaryIpv4
+        if (!ip) return
+        var right = document.querySelector('#titlebar .tb-right')
+        if (!right) return
+        var chip = document.getElementById('kdock-dsh-ip')
+        if (!chip) {
+          chip = document.createElement('span')
+          chip.id = 'kdock-dsh-ip'
+          chip.className = 'kdock-dsh-pill kdock-dsh-ip'
+          chip.setAttribute('role', 'button')
+          chip.tabIndex = 0
+          var anchor =
+            document.getElementById('ip-location-chip') ||
+            document.getElementById('kdock-dsh-diag-btn') ||
+            document.getElementById('kdock-dsh-theme-btn') ||
+            document.getElementById('tb-settings')
+          right.insertBefore(chip, anchor || null)
+          chip.addEventListener('click', function () {
+            copyText(chip.getAttribute('data-ip') || '').then(function () {
+              chip.setAttribute('data-copied', '1')
+              setTimeout(function () {
+                chip.removeAttribute('data-copied')
+              }, 1200)
+            }).catch(function () {})
+          })
+          chip.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') chip.click()
+          })
+        }
+        var lines = []
+        ;(info.ipv4 || []).forEach(function (row) {
+          lines.push(row.interface + ': ' + row.address)
+        })
+        if (info.gateways && info.gateways.length) lines.push((isZh() ? '网关: ' : 'Gateway: ') + info.gateways.join(', '))
+        if (info.dns && info.dns.length) lines.push((isZh() ? 'DNS: ' : 'DNS: ') + info.dns.join(', '))
+        chip.textContent = (isZh() ? '本机 ' : 'Local ') + ip
+        chip.setAttribute('data-ip', ip)
+        chip.title = (isZh() ? '本机地址（点击复制）' : 'Local addresses (click to copy)') + '\n' + lines.join('\n')
+        chip.hidden = false
+      })
+      .catch(function () {
+        /* no network information; leave the chip out */
+      })
+  }
+
+  var DIAG_STATE_LABELS = {
+    ready: ['可用', 'ready'],
+    'tool-only': ['工具已装，未发现设备', 'tool-only'],
+    'no-device': ['未发现设备', 'no-device'],
+    'missing-tool': ['缺少工具', 'missing-tool'],
+    'needs-driver': ['缺少驱动', 'needs-driver'],
+    'needs-admin': ['需要管理员', 'needs-admin'],
+    blocked: ['被拦截', 'blocked'],
+    'may-block': ['防火墙可能拦截', 'may-block'],
+  }
+
+  function diagStateLabel(state) {
+    var pair = DIAG_STATE_LABELS[state] || [state, 'unknown']
+    return isZh() ? pair[0] : state
+  }
+
+  function closeDiagnostics() {
+    var old = document.getElementById('kdock-dsh-diag')
+    if (old) old.remove()
+  }
+
+  function diagSection(card, title) {
+    var section = document.createElement('section')
+    section.className = 'kdock-dsh-modal-section'
+    var heading = document.createElement('h4')
+    heading.textContent = title
+    section.appendChild(heading)
+    card.appendChild(section)
+    return section
+  }
+
+  function diagRow(parent, key, value) {
+    var row = document.createElement('div')
+    row.className = 'kdock-dsh-modal-row'
+    var k = document.createElement('span')
+    k.className = 'kdock-dsh-modal-key'
+    k.textContent = key
+    var v = document.createElement('span')
+    v.className = 'kdock-dsh-modal-val'
+    v.textContent = value
+    row.appendChild(k)
+    row.appendChild(v)
+    parent.appendChild(row)
+  }
+
+  function openDiagnostics() {
+    if (document.getElementById('kdock-dsh-diag')) return
+    var overlay = document.createElement('div')
+    overlay.id = 'kdock-dsh-diag'
+    overlay.className = 'kdock-dsh-modal'
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) closeDiagnostics()
+    })
+    var card = document.createElement('div')
+    card.className = 'kdock-dsh-modal-card'
+    var head = document.createElement('div')
+    head.className = 'kdock-dsh-modal-head'
+    var titleEl = document.createElement('strong')
+    titleEl.textContent = isZh() ? '系统与权限诊断' : 'System & privilege diagnostics'
+    var close = document.createElement('button')
+    close.type = 'button'
+    close.className = 'kdock-dsh-modal-close'
+    close.setAttribute('aria-label', isZh() ? '关闭' : 'Close')
+    close.textContent = '×'
+    close.addEventListener('click', closeDiagnostics)
+    head.appendChild(titleEl)
+    head.appendChild(close)
+    card.appendChild(head)
+    var body = document.createElement('div')
+    body.className = 'kdock-dsh-modal-body'
+    body.textContent = isZh() ? '正在检查权限、驱动与网络…' : 'Checking privileges, drivers and network…'
+    card.appendChild(body)
+    overlay.appendChild(card)
+    document.body.appendChild(overlay)
+    var onKey = function (event) {
+      if (event.key === 'Escape') {
+        closeDiagnostics()
+        document.removeEventListener('keydown', onKey)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+
+    invoke('system_diagnose')
+      .then(function (data) {
+        body.textContent = ''
+        var summary = diagSection(card, isZh() ? '权限与网络' : 'Privileges & network')
+        diagRow(summary, isZh() ? '运行权限' : 'Privilege', data.elevated ? (isZh() ? '管理员' : 'Administrator') : isZh() ? '标准用户' : 'Standard user')
+        diagRow(summary, isZh() ? '本机 IPv4' : 'Local IPv4', data.network?.primaryIpv4 || (isZh() ? '未获取' : 'n/a'))
+        diagRow(
+          summary,
+          isZh() ? '默认网关' : 'Gateway',
+          (data.network?.gateways || []).join(', ') || (isZh() ? '未获取' : 'n/a'),
+        )
+        diagRow(summary, isZh() ? '串口数量' : 'Serial ports', String((data.serialPorts || []).length))
+
+        var caps = diagSection(card, isZh() ? '功能可用性' : 'Capabilities')
+        ;(data.capabilities || []).forEach(function (cap) {
+          var row = document.createElement('div')
+          row.className = 'kdock-dsh-cap'
+          row.setAttribute('data-state', cap.state || 'unknown')
+          var name = document.createElement('div')
+          name.className = 'kdock-dsh-cap-name'
+          name.textContent = cap.name
+          var badge = document.createElement('span')
+          badge.className = 'kdock-dsh-cap-badge'
+          badge.textContent =
+            diagStateLabel(cap.state) +
+            (cap.needsAdmin && cap.state !== 'needs-admin' ? (isZh() ? ' · 需管理员' : ' · admin') : '')
+          name.appendChild(badge)
+          var detail = document.createElement('div')
+          detail.className = 'kdock-dsh-cap-detail'
+          detail.textContent = cap.detail || ''
+          row.appendChild(name)
+          row.appendChild(detail)
+          caps.appendChild(row)
+        })
+
+        var drivers = diagSection(card, isZh() ? '驱动服务' : 'Driver services')
+        if (!(data.services || []).length) {
+          diagRow(drivers, '—', isZh() ? '没有相关驱动服务' : 'No related driver services')
+        } else {
+          ;(data.services || []).forEach(function (service) {
+            diagRow(drivers, service.name, service.status + ' / ' + service.startType)
+          })
+        }
+
+        var devices = diagSection(card, isZh() ? 'USB 设备' : 'USB devices')
+        if (!(data.usbDevices || []).length) {
+          diagRow(devices, '—', isZh() ? '未发现调试探针或串口设备' : 'No probes or serial devices found')
+        } else {
+          ;(data.usbDevices || []).forEach(function (device) {
+            diagRow(
+              devices,
+              device.name || device.kind,
+              (device.vendor || device.vid || '') + (device.pid ? ' · ' + device.vid + ':' + device.pid : '') + ' · ' + device.status,
+            )
+          })
+        }
+
+        var notes = diagSection(card, isZh() ? '注意' : 'Notes')
+        var list = document.createElement('ul')
+        list.className = 'kdock-dsh-modal-list'
+        var items = [].concat(data.warnings || [], data.notes || [])
+        if (!items.length) items.push(isZh() ? '未发现需要处理的问题。' : 'No issues found.')
+        items.forEach(function (text) {
+          var li = document.createElement('li')
+          li.textContent = text
+          list.appendChild(li)
+        })
+        notes.appendChild(list)
+
+        var actions = document.createElement('div')
+        actions.className = 'kdock-dsh-modal-actions'
+        var copy = document.createElement('button')
+        copy.type = 'button'
+        copy.className = 'kdock-dsh-btn'
+        copy.textContent = isZh() ? '复制完整 JSON' : 'Copy full JSON'
+        copy.addEventListener('click', function () {
+          copyText(JSON.stringify(data, null, 2)).then(function () {
+            copy.textContent = isZh() ? '已复制' : 'Copied'
+          }).catch(function () {})
+        })
+        var close2 = document.createElement('button')
+        close2.type = 'button'
+        close2.className = 'kdock-dsh-btn primary'
+        close2.textContent = isZh() ? '关闭' : 'Close'
+        close2.addEventListener('click', closeDiagnostics)
+        actions.appendChild(copy)
+        actions.appendChild(close2)
+        card.appendChild(actions)
+      })
+      .catch(function (error) {
+        body.textContent = (isZh() ? '诊断失败：' : 'Diagnostics failed: ') + String(error && error.message ? error.message : error)
+      })
   }
 
   function pruneDesktopMenuChrome() {
@@ -775,6 +1018,24 @@
       updateThemeButton()
     }
 
+    if (right && !document.getElementById('kdock-dsh-diag-btn')) {
+      var diagBtn = document.createElement('button')
+      diagBtn.id = 'kdock-dsh-diag-btn'
+      diagBtn.type = 'button'
+      diagBtn.className = 'kdock-dsh-theme-btn'
+      diagBtn.title = isZh() ? '系统与权限诊断' : 'System & privilege diagnostics'
+      diagBtn.setAttribute('aria-label', diagBtn.title)
+      diagBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.5C7.9 19.3 5 15.4 5 11V6l7-3Z"/><path d="m9.5 12 1.8 1.8 3.4-3.6"/></svg>'
+      diagBtn.addEventListener('click', openDiagnostics)
+      var themeBtn = document.getElementById('kdock-dsh-theme-btn')
+      right.insertBefore(diagBtn, themeBtn || document.getElementById('tb-settings') || null)
+    }
+
+    refreshLocalIp()
+    setInterval(refreshLocalIp, 60_000)
+    window.addEventListener('focus', refreshLocalIp)
+
     var menu = document.getElementById('tb-menu')
     if (menu) {
       pruneDesktopMenuChrome()
@@ -809,8 +1070,8 @@
       notice.id = 'kdock-dsh-agent-notice'
       notice.className = 'kdock-dsh-agent-notice'
       notice.innerHTML = isZh()
-        ? '<strong>已由 DSH Agent 接管</strong>KDock 内置 Agent 在插件版中已由左侧 <b>DSH 会话</b> 替代。直接在 DSH 对话中下达调试指令，Agent 可通过 <code>kdock_link</code>、<code>kdock_flash</code>、<code>kdock_gdb</code>、<code>kdock_scope</code>、<code>kdock_runtime_analyze</code> 等 11 个工具直接操作当前工作台。'
-        : '<strong>Powered by DSH Agent</strong>KDock’s built-in Agent is replaced by the main <b>DSH conversation</b>. Ask the DSH Agent directly — it drives this live workbench through eleven <code>kdock_*</code> tools.'
+        ? '<strong>已由 DSH Agent 接管</strong>KDock 内置 Agent 在插件版中已由左侧 <b>DSH 会话</b> 替代。直接在 DSH 对话中下达调试指令，Agent 可通过 <code>kdock_link</code>、<code>kdock_flash</code>、<code>kdock_gdb</code>、<code>kdock_scope</code>、<code>kdock_runtime_analyze</code> 等 13 个工具直接操作当前工作台。'
+        : '<strong>Powered by DSH Agent</strong>KDock’s built-in Agent is replaced by the main <b>DSH conversation</b>. Ask the DSH Agent directly — it drives this live workbench through thirteen <code>kdock_*</code> tools.'
       agentPane.prepend(notice)
     }
   }

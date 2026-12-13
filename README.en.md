@@ -106,7 +106,7 @@ Upstream KDock calls Tauri commands via `window.__TAURI_INTERNALS__`. When servi
 
 ```text
 kdock/                  Installable DSH plugin bundle
-  index.js              Host entry: registers /kdock routes and 11 DSH Agent tools
+  index.js              Host entry: registers /kdock routes and 13 DSH Agent tools
   client.js             Client entry: sidebar icon, iframe panel, host theme sync
   cordis.patch.yml      Plugin mount declaration
   locale/               Plugin metadata (en / zh)
@@ -144,6 +144,14 @@ node scripts/test-packaged.mjs ./kdock
 
 - `test-ota.mjs` and `test-device-files.mjs` test legacy serial protocols over TCP and require `KDOCK_OTA_YMODEM_OVER_TCP=1` and `KDOCK_DEVICE_FILES_FORCE_CSHELL=1` on the dev server.
 - `test-logic.mjs` and `test-ffmpeg.mjs` can run against the mock C fixtures in `scripts/fixtures/` (compiled with `gcc -std=c99` and placed on `PATH`).
+
+## Privacy
+
+- No account names, passwords, tokens, API keys, personal e-mail addresses or absolute local paths are stored in this repository; examples use `127.0.0.1` and reserved ranges.
+- The panel reads local addresses, gateways and DNS only. It does **not** read MAC addresses, host names, user names or device serial numbers.
+- Public-IP lookups persist country/city/region/ISP only; the raw public address is never written to disk. At most 100 lookups per day.
+- Diagnostics expose driver service names, friendly device names and VID:PID, never USB instance paths.
+- Screenshots are taken from the standalone panel and checked for account/session/path/token leaks.
 
 ## License
 

@@ -1,4 +1,5 @@
 ﻿import { chromium } from "playwright-core";
+import { mkdirSync } from "node:fs";
 const base = process.argv[2] || "http://127.0.0.1:43170";
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 async function check(theme, shot) {
@@ -29,8 +30,8 @@ async function check(theme, shot) {
   await ctx.close();
   return info;
 }
-const light = await check("light", "docs/images/kdock-panel-light.png");
-const dark = await check("dark", "docs/images/kdock-panel-dark-check.png");
+const light = await check("light", ".shots/kdock-panel-light.png");
+const dark = await check("dark", ".shots/kdock-panel-dark-check.png");
 // Toggle from dark to light and confirm both the attribute and localStorage move.
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
 const page = await ctx.newPage();

@@ -8,8 +8,10 @@
  * is requested without the driver.
  */
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { closeSync, existsSync, openSync } from 'node:fs'
 import { createInterface } from 'node:readline'
+
+const USBPCAP_DIRS = ['C:/Program Files/USBPcap', 'C:/Program Files (x86)/USBPcap']
 
 const TOOL_SEARCH = [
   'C:/Program Files/Wireshark',
@@ -65,8 +67,133 @@ function runText(exe, args, timeout = 8000) {
   })
 }
 
+/** pcap (DLT_USBPCAP) parser; shared by the capture path and unit tests. */
+export class UsbPcapParser {
+  constructor() {
+    this.buffer = Buffer.alloc(0)
+    this.headerDone = false
+  }
+
+  feed(chunk) {
+    this.buffer = Buffer.concat([this.buffer, chunk])
+    const out = []
+    let pos = 0
+    if (!this.headerDone) {
+      if (this.buffer.length < 24) return out
+      if (this.buffer.readUInt32LE(0) !== 0xa1b2c3d4) {
+        this.buffer = Buffer.alloc(0)
+        return out
+      }
+      pos = 24
+      this.headerDone = true
+    }
+    while (this.buffer.length >= pos + 16) {
+      const tsSeconds = this.buffer.readUInt32LE(pos)
+      const tsMicros = this.buffer.readUInt32LE(pos + 4)
+      const ts = tsSeconds * 1_000_000 + tsMicros
+      const length = this.buffer.readUInt32LE(pos + 8)
+      if (length > 4 * 1024 * 1024) {
+        this.buffer = Buffer.alloc(0)
+        return out
+      }
+      if (this.buffer.length < pos + 16 + length) break
+      const record = decodeUsbPacket(this.buffer.subarray(pos + 16, pos + 16 + length), ts)
+      if (record) out.push(record)
+      pos += 16 + length
+    }
+    if (pos > 0) this.buffer = this.buffer.subarray(pos)
+    return out
+  }
+}
+
+function decodeUsbPacket(d, fallbackTs) {
+  if (d.length < 27) return null
+  const hlen = d.readUInt16LE(0)
+  if (hlen < 27 || d.length < hlen) return null
+  const status = d.readUInt32LE(10)
+  const info = d[16]
+  const bus = d.readUInt16LE(17)
+  const dev = d.readUInt16LE(19)
+  const ep = d[21]
+  const xfer = d[22]
+  const dlen = d.readUInt32LE(23)
+  if (xfer === 0xfe || xfer === 0xff) return null
+  const payload = d.subarray(hlen)
+  const kind = { 0: 'iso', 1: 'int', 2: 'ctl', 3: 'bulk' }[xfer] || '?'
+  const record = {
+    t: fallbackTs,
+    bus,
+    dev,
+    ep: '0x' + ep.toString(16).toUpperCase().padStart(2, '0'),
+    xfer: kind,
+    dir: info & 1 ? 'IN' : 'OUT',
+    status,
+    len: dlen,
+    data: payload.toString('base64'),
+  }
+  if (xfer === 2) {
+    const stage = hlen > 27 ? d[27] : 0xff
+    record.stage = stage
+    if (stage === 0 && payload.length >= 8) {
+      const bm = payload[0]
+      record.setup = {
+        bmRequestType: '0x' + bm.toString(16).toUpperCase().padStart(2, '0'),
+        bRequest: '0x' + payload[1].toString(16).toUpperCase().padStart(2, '0'),
+        wValue: payload.readUInt16LE(2),
+        wIndex: payload.readUInt16LE(4),
+        wLength: payload.readUInt16LE(6),
+      }
+    }
+  }
+  return record
+}
+
+function isElevated() {
+  return new Promise((resolveCheck) => {
+    let child
+    try {
+      child = spawn(
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          '([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)',
+        ],
+        { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] },
+      )
+    } catch {
+      resolveCheck(false)
+      return
+    }
+    let out = ''
+    child.stdout.on('data', (chunk) => {
+      out += chunk
+    })
+    child.on('error', () => resolveCheck(false))
+    child.on('close', () => resolveCheck(/^true/i.test(out.trim())))
+  })
+}
+
+function probeUsbPcapDevices() {
+  const devices = []
+  for (let index = 1; index <= 8; index += 1) {
+    const path = '\\\\.\\USBPcap' + index
+    try {
+      closeSync(openSync(path, 'r+'))
+      devices.push({ device: path, index, state: 'ready' })
+    } catch (error) {
+      if (error.code === 'EACCES' || error.code === 'EPERM') {
+        devices.push({ device: path, index, state: 'elevation-required' })
+      }
+    }
+  }
+  return devices
+}
+
 export function createCapture({ emit, dataDir }) {
   let tshark = null
+  let usbpcap = null
 
   async function tsharkInfo() {
     const cmd = findExe('tshark.exe')
@@ -164,18 +291,70 @@ export function createCapture({ emit, dataDir }) {
   }
 
   async function usbpcapInfo() {
-    const cmd = findExe('USBPcapCMD.exe', ['C:/Program Files/USBPcap', 'C:/Program Files (x86)/USBPcap'])
+    const cmd = findExe('USBPcapCMD.exe', USBPCAP_DIRS)
+    const devices = probeUsbPcapDevices()
+    const elevated = await isElevated()
+    const driverReady = devices.length > 0
+    const driverState = !cmd
+      ? 'not-installed'
+      : driverReady
+        ? elevated
+          ? 'ready'
+          : 'elevation-required'
+        : 'missing'
     return {
-      installed: false,
+      installed: !!cmd && driverReady,
       commandInstalled: !!cmd,
-      driverReady: false,
-      driverState: cmd ? 'driver-not-verified' : 'not-installed',
+      driverReady,
+      driverState,
+      elevated,
       cmd: cmd || null,
-      rootHubs: [],
-      rebootPending: false,
-      devices: [],
-      states: {},
+      rootHubs: devices.map((entry) => 'USBPcap' + entry.index),
+      rebootPending: !!cmd && !driverReady,
+      devices: devices.map((entry) => entry.device),
+      states: Object.fromEntries(devices.map((entry) => [entry.device, entry.state])),
     }
+  }
+
+  async function startUsbpcap(device, devices) {
+    const cmd = findExe('USBPcapCMD.exe', USBPCAP_DIRS)
+    if (!cmd) throw new Error('未安装 USBPcap（USBPcapCMD.exe）—— 先安装 USBPcap 驱动与命令行工具')
+    if (!(await isElevated())) {
+      throw new Error('USB 抓包需要管理员权限：请以管理员身份启动 DSH 后重试（普通用户无法打开 USBPcap 控制设备）')
+    }
+    if (!device) throw new Error('没有选择 USB 根集线器')
+    this.stopUsbpcap()
+    const args = ['-d', String(device)]
+    const filter = String(devices ?? '').trim()
+    if (filter) args.push('--devices', filter)
+    else args.push('-A')
+    args.push('-o', '-')
+    const child = spawn(cmd, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+    usbpcap = { child, parser: new UsbPcapParser(), stderr: [] }
+    child.stdout.on('data', (chunk) => {
+      if (!usbpcap || usbpcap.child !== child) return
+      const records = usbpcap.parser.feed(chunk)
+      for (let index = 0; index < records.length; index += 256) {
+        emit('usb://cap', { records: records.slice(index, index + 256) })
+      }
+    })
+    child.stderr.setEncoding('utf8')
+    child.stderr.on('data', (chunk) => {
+      if (usbpcap?.child === child) {
+        usbpcap.stderr.push(String(chunk).trim())
+        if (usbpcap.stderr.length > 20) usbpcap.stderr.shift()
+      }
+    })
+    child.on('error', (error) => {
+      emit('usb://cap', { records: [], error: error.message })
+    })
+    child.on('close', () => {
+      if (usbpcap?.child === child) {
+        usbpcap = null
+        emit('usb://cap-end', {})
+      }
+    })
+    return { ok: true, device: String(device), elevated: true }
   }
 
   return {
@@ -183,14 +362,22 @@ export function createCapture({ emit, dataDir }) {
     startTshark,
     stopTshark,
     usbpcapInfo,
-    startUsbpcap() {
-      throw new Error('USBPcap 采集需要管理员权限的过滤驱动；请先安装 USBPcap 并用管理员身份运行 DSH')
-    },
+    startUsbpcap,
     stopUsbpcap() {
+      if (!usbpcap) return null
+      const current = usbpcap
+      usbpcap = null
+      try {
+        current.child.kill()
+      } catch {
+        /* ignore */
+      }
+      emit('usb://cap-end', {})
       return null
     },
     dispose() {
       stopTshark()
+      this.stopUsbpcap()
     },
   }
 }

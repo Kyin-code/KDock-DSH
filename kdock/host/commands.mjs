@@ -24,7 +24,7 @@ const POWERSHELL = process.env.SystemRoot
 
 const APP_VERSION = '0.3.69'
 
-export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, env, screen, emit, dataDir }) {
+export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, env, screen, net, sysinfo, emit, dataDir }) {
   /** @type {Map<number, {host: string, port: number, label: string}>} */
   const tftpSessions = new Map()
   let netfsSequence = 1
@@ -539,9 +539,13 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   def('tshark_info', () => capture.tsharkInfo())
   def('tshark_start', (args) => capture.startTshark(args.iface))
   def('tshark_stop', () => capture.stopTshark())
-  def('netip_status', () => ({ publicIp: null, interfaces: [], note: 'DSH 版本不做公网 IP 监测' }))
-  def('netip_settings', () => null)
-  def('netip_refresh', () => ({ publicIp: null, interfaces: [] }))
+  def('netip_status', () => net.status())
+  def('netip_settings', (args) =>
+    net.settings({ retryCount: args.retryCount ?? args.retry_count, debounceMs: args.debounceMs ?? args.debounce_ms }),
+  )
+  def('netip_refresh', () => net.refresh())
+  def('net_info', () => net.info())
+  def('system_diagnose', () => sysinfo.diagnose())
   def('logic_devices', () => logic.devices())
   def('dsview_decoders', () => [])
   def('dsview_decode', () => {

@@ -24,6 +24,8 @@ import { createCapture } from './capture.mjs'
 import { createLogic } from './logic.mjs'
 import { createEnv } from './env.mjs'
 import { createRemoteScreen } from './vnc.mjs'
+import { createNet } from './net.mjs'
+import { createSysinfo } from './sysinfo.mjs'
 import { createCommands } from './commands.mjs'
 
 export const DEFAULT_DATA_DIR =
@@ -61,7 +63,9 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   const logic = createLogic({ dataDir, emit: broadcast })
   const env = createEnv({ dataDir, emit: broadcast })
   const screen = createRemoteScreen({ dataDir, emit: broadcast })
-  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, env, screen, emit: broadcast, dataDir })
+  const net = createNet({ dataDir, emit: broadcast })
+  const sysinfo = createSysinfo({ links, env, net })
+  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, env, screen, net, sysinfo, emit: broadcast, dataDir })
   const site = createStaticSite()
 
   /**
@@ -207,7 +211,7 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     handle,
     invokeHandler,
     invoke: (cmd, args) => commands.invoke(cmd, args),
-    tools: () => buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, runtime, screen, logic }),
+    tools: () => buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, runtime, screen, logic, net, sysinfo }),
     dispose() {
       try {
         links.dispose()
@@ -269,6 +273,11 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
       } catch {
         /* ignore */
       }
+      try {
+        net.dispose()
+      } catch {
+        /* ignore */
+      }
       for (const controller of sse) {
         try {
           controller.close()
@@ -320,7 +329,7 @@ function toolOutput(schema) {
  * Model-facing tools mirroring the KDock capabilities the panel exposes, so the
  * DSH Agent can drive the same live session the user sees.
  */
-export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, runtime, screen, logic }) {
+export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, runtime, screen, logic, net, sysinfo }) {
   const slotProperty = { type: 'number', description: 'Link slot id; omit for the active main link (#1 by default).' }
   const linkTool = {
     name: 'kdock_link',
@@ -808,6 +817,60 @@ export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, r
     },
   }
 
+  const netTool = {
+    name: 'kdock_net',
+    description:
+      'Report host networking for the KDock panel without running a shell: local IPv4/IPv6 addresses with their interfaces, default gateways and DNS servers, or the cached public-IP geolocation (country/city/region/org only; the public address itself is never stored).',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['info', 'public', 'refresh'] },
+      },
+      required: ['action'],
+    },
+    output: toolOutput({ type: 'object', additionalProperties: true }),
+    presentCall(args) {
+      return { card: 'generic', title: `KDock net ${args.action}`, kind: 'read', rawInput: args }
+    },
+    async execute(args) {
+      if (args?.action === 'info') return net.info()
+      if (args?.action === 'public' || args?.action === 'refresh') {
+        const status = args.action === 'refresh' ? await net.refresh() : await net.status()
+        return {
+          country: status.country,
+          city: status.city,
+          region: status.region,
+          org: status.org,
+          updatedAt: status.updatedAt,
+          lastError: status.lastError,
+          local: status.local,
+        }
+      }
+      throw new Error(`unknown kdock_net action: ${args?.action}`)
+    },
+  }
+
+  const systemTool = {
+    name: 'kdock_system',
+    description:
+      'Audit whether KDock features can actually run in this DSH process: administrator token, driver/service state (USBPcap, WinUSB, libusbK…), attached debug probes, serial ports, firewall, TFTP port binding, installed toolchain, and a per-feature capability matrix. Omits host name, user name, MAC addresses and device serial numbers.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['diagnose'] },
+      },
+      required: ['action'],
+    },
+    output: toolOutput({ type: 'object', additionalProperties: true }),
+    presentCall(args) {
+      return { card: 'generic', title: 'KDock system diagnose', kind: 'read', rawInput: args }
+    },
+    async execute(args) {
+      if (args?.action !== 'diagnose') throw new Error(`unknown kdock_system action: ${args?.action}`)
+      return sysinfo.diagnose()
+    },
+  }
+
   return [
     linkTool,
     adbTool,
@@ -820,5 +883,7 @@ export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope, r
     runtimeTool,
     screenTool,
     logicTool,
+    netTool,
+    systemTool,
   ]
 }

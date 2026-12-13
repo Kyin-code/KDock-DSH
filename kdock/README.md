@@ -3,7 +3,7 @@
 A DSH plugin that integrates the [KDock](https://github.com/Kyin-code/KDock) embedded
 workbench (v0.3.69, Apache-2.0) into the host Web UI as a single sidebar entry
 and main panel. The host half replaces Tauri's desktop backend with Node.js and
-Windows PowerShell implementations, while exposing eleven `kdock_*` tools to the
+Windows PowerShell implementations, while exposing thirteen `kdock_*` tools to the
 DSH Agent.
 
 ## Layout

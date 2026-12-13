@@ -43,6 +43,8 @@ const IMPL_FILES = [
   'logic.mjs',
   'env.mjs',
   'vnc.mjs',
+  'net.mjs',
+  'sysinfo.mjs',
   'firmware.mjs',
 ].map((file) => join(ROOT, 'host', file))
 
