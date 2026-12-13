@@ -24,7 +24,7 @@ const POWERSHELL = process.env.SystemRoot
 
 const APP_VERSION = '0.3.69'
 
-export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, emit, dataDir }) {
+export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, emit, dataDir }) {
   /** @type {Map<number, {host: string, port: number, label: string}>} */
   const tftpSessions = new Map()
   let netfsSequence = 1
@@ -504,14 +504,12 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   def('netip_status', () => ({ publicIp: null, interfaces: [], note: 'DSH 版本不做公网 IP 监测' }))
   def('netip_settings', () => null)
   def('netip_refresh', () => ({ publicIp: null, interfaces: [] }))
-  def('logic_devices', () => [])
+  def('logic_devices', () => logic.devices())
   def('dsview_decoders', () => [])
   def('dsview_decode', () => {
     throw new Error('DSView 解码器未安装')
   })
-  def('logic_capture', () => {
-    throw new Error('逻辑分析仪抓取需要 sigrok-cli / DSView，DSH 版本暂未接入')
-  })
+  def('logic_capture', (args) => logic.capture(args))
   def('capture_list', () => [])
   def('capture_start', () => null)
   def('capture_stop', () => null)

@@ -21,6 +21,7 @@ import { createFlash } from './flash.mjs'
 import { createDebug } from './debug.mjs'
 import { createRuntime } from './runtime.mjs'
 import { createCapture } from './capture.mjs'
+import { createLogic } from './logic.mjs'
 import { createCommands } from './commands.mjs'
 
 export const DEFAULT_DATA_DIR =
@@ -55,7 +56,8 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   const gdb = createDebug({ emit: broadcast })
   const runtime = createRuntime({ dataDir, emit: broadcast })
   const capture = createCapture({ dataDir, emit: broadcast })
-  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, emit: broadcast, dataDir })
+  const logic = createLogic({ dataDir, emit: broadcast })
+  const commands = createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, emit: broadcast, dataDir })
   const site = createStaticSite()
 
   /**

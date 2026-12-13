@@ -1,0 +1,27 @@
+﻿const base = process.argv[2] || "http://127.0.0.1:43145";
+let passed = 0, failed = 0;
+const check = (n, ok, d = "") => { if (ok) { passed++; console.log("  ok   " + n); } else { failed++; console.log("  FAIL " + n + " " + d); } };
+const invoke = async (cmd, args = {}) => {
+  const res = await fetch(base + "/kdock/api/invoke", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cmd, args }) });
+  const body = await res.json();
+  if (!body.ok) throw new Error(body.error);
+  return body.value;
+};
+const info = await invoke("logic_devices");
+check("cli detected", /sigrok-cli/i.test(info.cli), info.cli);
+check("one fake device", info.devices.length === 1 && info.devices[0].id === "fake:dev0", JSON.stringify(info.devices));
+check("device channels", info.devices[0].channels.length === 8, JSON.stringify(info.devices[0].channels));
+check("device rates", info.devices[0].rates.includes(1000000) && info.devices[0].rates.includes(10000000), JSON.stringify(info.devices[0].rates));
+check("warnings", Array.isArray(info.warnings) && info.warnings.some((w) => w.includes("fake device")), JSON.stringify(info.warnings));
+const cap = await invoke("logic_capture", { device: "fake:dev0", rate: 1000000, samples: 2048, channels: ["D0", "D1"] });
+check("capture samples", cap.n === 2048, String(cap.n));
+check("capture bps", cap.bps === 1, String(cap.bps));
+check("capture requested", cap.requested === 2048, String(cap.requested));
+check("capture channels", JSON.stringify(cap.channels) === JSON.stringify(["D0", "D1"]), JSON.stringify(cap.channels));
+const bytes = Buffer.from(cap.data, "base64");
+check("capture payload size", bytes.length === 2048, String(bytes.length));
+check("payload pattern", bytes[0] === 0 && bytes[1] === 1 && bytes[257] === 1, `${bytes[0]},${bytes[1]},${bytes[257]}`);
+check("no warning", cap.warning === null, String(cap.warning));
+check("log captured", /fake capture/i.test(cap.log), cap.log);
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exitCode = failed === 0 ? 0 : 1;
