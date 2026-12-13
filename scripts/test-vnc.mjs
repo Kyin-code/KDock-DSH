@@ -12,6 +12,7 @@ const invoke = async (cmd, args = {}) => {
   if (!body.ok) throw new Error(body.error);
   return body.value;
 };
+await invoke("rs_stop_all");
 const events = [];
 const controller = new AbortController();
 fetch(base + "/kdock/api/events", { signal: controller.signal }).then(async (r) => {
@@ -64,8 +65,8 @@ await invoke("rs_stop", { id: opened.id });
 const stopped = await waitFor((e) => e.event === "rs://stopped" && e.payload.session === opened.id, 3000);
 check("stopped event", !!stopped);
 check("list empty", (await invoke("rs_list")).length === 0);
-const rtsp = await (await fetch(base + "/kdock/api/invoke", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cmd: "rs_open", args: { kind: "rtsp", url: "rtsp://x/y" } }) })).json();
-check("rtsp reports unsupported", rtsp.ok === false && /ffmpeg|VNC/i.test(rtsp.error), JSON.stringify(rtsp));
+const rtsp = await (await fetch(base + "/kdock/api/invoke", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cmd: "rs_open", args: { kind: "rtsp" } }) })).json();
+check("rtsp needs a url", rtsp.ok === false && /流地址/.test(rtsp.error), JSON.stringify(rtsp));
 await rm(shotPath, { force: true });
 await mock.close();
 controller.abort();

@@ -20,3 +20,5 @@ kdock/dev-entry-*.js
 # test fixture build output (compile with gcc, see scripts/test-logic.mjs)
 scripts/fixtures/sigrok/fake/
 
+scripts/fixtures/ffmpeg/fake/
+

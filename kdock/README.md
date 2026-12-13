@@ -53,7 +53,7 @@ locale/             Plugin-manager metadata (en / zh)
 | Logic analyzer capture (sigrok) | Device scan, samplerates, raw capture (`host/logic.mjs`) |
 | Environment setup | Toolchain detection for 19 tools (`host/env.mjs`); installs stay manual |
 | Workflow multi-link (`extra_*`) | Implemented in `host/link.mjs` |
-| Screen share (VNC) | Implemented (`host/vnc.mjs`); RTSP/H.264 not ported |
+| Screen share (VNC + RTSP/RTMP/H.264) | Implemented (`host/vnc.mjs`), ffmpeg child for streams |
 | KDock's built-in Agent | Replaced by the DSH Agent + nine `kdock_*` tools |
 
 ## Notes

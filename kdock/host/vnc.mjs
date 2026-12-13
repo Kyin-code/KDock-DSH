@@ -93,7 +93,7 @@ export function encodePng(rgb, width, height) {
   ])
 }
 
-function findFfmpeg() {
+function findFfmpeg(dataDir) {
   const pathEnv = process.env.PATH ?? ''
   for (const root of pathEnv.split(';')) {
     const dir = root.trim()
@@ -103,8 +103,182 @@ function findFfmpeg() {
       if (existsSync(candidate)) return candidate
     }
   }
+  const extras = [
+    process.env.DSH_KDOCK_ENV ? join(process.env.DSH_KDOCK_ENV, 'ffmpeg', 'bin') : '',
+    process.env.DSH_KDOCK_ENV ? join(process.env.DSH_KDOCK_ENV, 'ffmpeg') : '',
+    dataDir ? join(dataDir, 'env', 'ffmpeg', 'bin') : '',
+    'C:/ffmpeg/bin',
+    'C:/ffmpeg',
+    'D:/ffmpeg/bin',
+    'D:/ffmpeg',
+    'E:/ffmpeg/bin',
+    join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links'),
+  ]
+  for (const dir of extras) {
+    if (!dir) continue
+    const candidate = join(dir, 'ffmpeg.exe')
+    if (existsSync(candidate)) return candidate
+  }
   return ''
 }
+
+function ffmpegArgs(url, transport, width, height, fps) {
+  const filter = `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2`
+  const args = ['-hide_banner', '-loglevel', 'error', '-fflags', 'nobuffer', '-flags', 'low_delay']
+  if (url.toLowerCase().startsWith('rtsp') && transport && transport !== 'auto') {
+    args.push('-rtsp_transport', transport)
+  }
+  if (!url.includes('://')) args.push('-stream_loop', '-1')
+  args.push('-i', url, '-an', '-sn', '-vf', filter, '-r', String(fps), '-f', 'rawvideo', '-pix_fmt', 'bgra', '-')
+  return args
+}
+
+function snapshotResult({ path, bytes, label, kind, width, height, natWidth, natHeight, rgba, ts }) {
+  const rgb = Buffer.alloc(width * height * 3)
+  for (let index = 0; index < width * height; index += 1) {
+    rgb[index * 3] = rgba[index * 4]
+    rgb[index * 3 + 1] = rgba[index * 4 + 1]
+    rgb[index * 3 + 2] = rgba[index * 4 + 2]
+  }
+  return { path, bytes, label, kind, width, height, natWidth, natHeight, rgb, ts }
+}
+
+class FfmpegSession {
+  constructor({ id, kind, url, transport, width, height, fps, quality, emit, dataDir }) {
+    this.id = id
+    this.kind = kind
+    this.url = url
+    this.transport = transport
+    this.width = width
+    this.height = height
+    this.fps = fps
+    this.quality = quality
+    this.emit = emit
+    this.dataDir = dataDir
+    this.label = `${kind.toUpperCase()} ${url}`
+    this.child = null
+    this.last = null
+    this.stopped = false
+    this.stderr = []
+  }
+
+  async start() {
+    const exe = findFfmpeg(this.dataDir)
+    if (!exe) throw new Error('没找到 ffmpeg.exe —— 安装 FFmpeg 后重试（RTSP/RTMP/H.264 都靠它解码）')
+    this.emit('rs://info', { session: this.id, label: this.label, kind: this.kind })
+    const child = spawn(exe, ffmpegArgs(this.url, this.transport, this.width, this.height, this.fps), {
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    this.child = child
+    const frameSize = this.width * this.height * 4
+    let buffer = Buffer.alloc(0)
+    let frames = 0
+    child.stdout.on('data', (chunk) => {
+      buffer = Buffer.concat([buffer, chunk])
+      while (buffer.length >= frameSize) {
+        const frame = buffer.subarray(0, frameSize)
+        buffer = buffer.subarray(frameSize)
+        this.publish(frame)
+        frames += 1
+      }
+    })
+    child.stderr.setEncoding('utf8')
+    child.stderr.on('data', (chunk) => {
+      for (const line of chunk.split(/\r?\n/)) {
+        if (!line.trim()) continue
+        this.stderr.push(line.trim())
+        if (this.stderr.length > 40) this.stderr.shift()
+      }
+    })
+    child.on('error', (error) => {
+      if (!this.stopped) this.emit('rs://error', { session: this.id, msg: `启动 ffmpeg 失败：${error.message}` })
+    })
+    child.on('close', (code) => {
+      if (this.stopped) return
+      if (!this.last) {
+        const detail = this.stderr.slice(-3).join('\n')
+        this.emit('rs://error', {
+          session: this.id,
+          msg: `ffmpeg 没有输出画面${detail ? `：${detail}` : `（退出码 ${code}）`}`,
+        })
+      }
+      this.emit('rs://stopped', { session: this.id })
+    })
+    this.child = child
+    return this
+  }
+
+  publish(bgra) {
+    const rgba = Buffer.alloc(bgra.length)
+    for (let offset = 0; offset < bgra.length; offset += 4) {
+      rgba[offset] = bgra[offset + 2]
+      rgba[offset + 1] = bgra[offset + 1]
+      rgba[offset + 2] = bgra[offset]
+      rgba[offset + 3] = 255
+    }
+    const encoded = jpeg.encode({ data: rgba, width: this.width, height: this.height }, this.quality)
+    this.last = {
+      rgba,
+      width: this.width,
+      height: this.height,
+      natWidth: this.width,
+      natHeight: this.height,
+      ts: Date.now(),
+    }
+    this.emit('rs://frame', {
+      session: this.id,
+      w: this.width,
+      h: this.height,
+      bytes: encoded.data.length,
+      fps: this.fps,
+      data: encoded.data.toString('base64'),
+    })
+  }
+
+  async snapshot(saveTo) {
+    const deadline = Date.now() + 10_000
+    while (!this.last && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 120))
+    if (!this.last) throw new Error(`${this.label}：等了 10 秒还没收到画面`)
+    const result = snapshotResult({
+      path: '',
+      bytes: 0,
+      label: this.label,
+      kind: this.kind,
+      ...this.last,
+    })
+    const path = saveTo && String(saveTo).trim() ? String(saveTo) : join(this.dataDir, `shot_${Date.now()}.png`)
+    await mkdir(dirname(path), { recursive: true })
+    const png = encodePng(result.rgb, result.width, result.height)
+    await writeFile(path, png)
+    return {
+      path,
+      bytes: png.length,
+      label: this.label,
+      kind: this.kind,
+      w: result.width,
+      h: result.height,
+      nat_w: result.natWidth,
+      nat_h: result.natHeight,
+      age_ms: Math.max(0, Date.now() - this.last.ts),
+      preview: asciiPreview(result.rgb, result.width, result.height, 48, 14),
+      hint: 'preview 是粗字符画：@ = 亮/白，空格 = 暗/黑；只能看版面，读不了文字。',
+    }
+  }
+
+  pointer() {}
+  key() {}
+
+  close() {
+    this.stopped = true
+    try {
+      this.child?.kill()
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 
 class VncSession {
   constructor({ id, host, port, password, fps, quality, viewOnly, emit, dataDir }) {
@@ -491,7 +665,33 @@ export function createRemoteScreen({ dataDir, emit }) {
     open(args = {}) {
       const kind = String(args.kind ?? '').toLowerCase() || 'vnc'
       if (kind !== 'vnc') {
-        throw new Error(`DSH 版本目前只移植了 VNC 屏幕共享；${kind.toUpperCase()} 需要 ffmpeg 解码回退`)
+        if (!['rtsp', 'rtmp', 'h264', 'ffmpeg'].includes(kind)) {
+          throw new Error(`不认识的来源：${kind}（vnc / rtsp / rtmp / h264）`)
+        }
+        const url = String(args.url ?? '').trim()
+        if (!url) throw new Error('要填流地址（rtsp://… / rtmp://… / 本地 .h264 文件路径）')
+        const id = sequence++
+        const width = Math.min(3840, Math.max(64, Number(args.size_w) || 1280))
+        const height = Math.min(2160, Math.max(64, Number(args.size_h) || 720))
+        const session = new FfmpegSession({
+          id,
+          kind,
+          url,
+          transport: args.transport || 'tcp',
+          width,
+          height,
+          fps: Math.min(60, Math.max(1, Number(args.fps) || 15)),
+          quality: Math.min(95, Math.max(20, Number(args.quality) || 70)),
+          emit,
+          dataDir,
+        })
+        sessions.set(id, session)
+        session.start().catch((error) => {
+          sessions.delete(id)
+          emit('rs://error', { session: id, msg: error.message })
+          session.close()
+        })
+        return { id, label: session.label, ffmpeg: findFfmpeg(dataDir) || null }
       }
       let host = String(args.host ?? '').trim()
       let port = Number(args.port) || 5900
@@ -573,7 +773,7 @@ export function createRemoteScreen({ dataDir, emit }) {
     },
 
     ffmpeg() {
-      const path = findFfmpeg()
+      const path = findFfmpeg(dataDir)
       return { path: path || null }
     },
 

@@ -100,7 +100,7 @@ window chrome.
 | Workflow multi-link (`extra_*`) | Implemented: independent connections with `seq://data` / `seq://closed` |
 | Environment setup | Implemented as detection for 19 tools (Python, Git, OpenOCD, Arm GCC, GDB, sigrok, tshark…); installing stays a user action |
 | Screen share (VNC) | Implemented: None/VNC auth, RAW/CopyRect/DesktopSize, pointer/key, JPEG frames, PNG+ASCII snapshot |
-| Screen share (RTSP/RTMP/H.264) | Not ported (needs ffmpeg decoding) |
+| Screen share (RTSP/RTMP/H.264) | Implemented via an ffmpeg child process (raw BGRA → JPEG frames) |
 | KDock Agent | Replaced by the DSH Agent + nine `kdock_*` tools |
 
 The DSH Agent tools cover links, ADB, firmware validation, TFTP, flashers, GDB,
@@ -132,6 +132,7 @@ node scripts/test-capture.mjs http://127.0.0.1:43135   # Monitor info/errors (ts
 node scripts/test-logic.mjs   http://127.0.0.1:43135   # sigrok device scan + capture (fake CLI on PATH)
 node scripts/test-env.mjs     http://127.0.0.1:43135   # toolchain scan (real local installations)
 node scripts/test-vnc.mjs     http://127.0.0.1:43135   # RFB handshake, JPEG frames, input, snapshot
+node scripts/test-ffmpeg.mjs  http://127.0.0.1:43135   # RTSP/RTMP path with a fake ffmpeg on PATH
 node scripts/test-tools.mjs                            # DSH tool schemas, flash + runtime probes
 node scripts/test-ymodem.mjs                            # sender against mock receiver
 ```
