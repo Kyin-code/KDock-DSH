@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "KDock workbench",
+    "description": "Serial, TCP/UDP and SSH transfer, device flashing, firmware analysis and instruments in one DSH sidebar panel."
+  },
+  "panel": "KDock workbench"
+}

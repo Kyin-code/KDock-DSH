@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "KDock 工作台",
+    "description": "串口、TCP/UDP、SSH 传输，设备烧录、固件分析与仪器，集成在 DSH 侧边栏面板里。"
+  },
+  "panel": "KDock 工作台"
+}

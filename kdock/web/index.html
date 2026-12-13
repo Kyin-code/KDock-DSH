@@ -1,0 +1,3312 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KDock</title>
+    <script type="module" crossorigin src="/assets/main-UAne4dkv.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/theme-scenes-Dm9q756D.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-tauri-B3Pw_qm8.js">
+    <link rel="modulepreload" crossorigin href="/assets/locale-en-Bz0FiGy0.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-i18n-DMpZL38j.js">
+    <link rel="stylesheet" crossorigin href="/assets/main-Chq1v02o.css">
+  </head>
+  <body>
+    <svg class="nav-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="ni-transfer" viewBox="0 0 24 24">
+        <path d="M4 8h13m-4-4 4 4-4 4M20 16H7m4 4-4-4 4-4"/>
+      </symbol>
+      <symbol id="ni-terminal" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <path d="m7 9 3 3-3 3M13 15h4"/>
+      </symbol>
+      <symbol id="ni-monitor" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <path d="M7 12h3l2-4 3 8 2-4h1"/>
+      </symbol>
+      <symbol id="ni-sparkles" viewBox="0 0 24 24">
+        <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>
+        <path d="M19 16v4M17 18h4"/>
+      </symbol>
+      <symbol id="ni-book" viewBox="0 0 24 24">
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22V5.5Z"/>
+      </symbol>
+      <symbol id="ni-firmware" viewBox="0 0 24 24">
+        <path d="M12 16V4m-4 4 4-4 4 4M5 16v3h14v-3"/>
+      </symbol>
+      <symbol id="ni-chip" viewBox="0 0 24 24">
+        <rect x="6" y="6" width="12" height="12" rx="2"/>
+        <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3M9 9h6v6H9z"/>
+      </symbol>
+      <symbol id="ni-files" viewBox="0 0 24 24">
+        <path d="M3 6h7l2 2h9v11H3V6Z"/>
+        <path d="M3 10h18"/>
+      </symbol>
+      <symbol id="ni-runtime" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="6" height="5" rx="1"/>
+        <rect x="15" y="4" width="6" height="5" rx="1"/>
+        <rect x="9" y="15" width="6" height="5" rx="1"/>
+        <path d="M9 6.5h6M6 9v6h6M18 9v6h-6"/>
+      </symbol>
+      <symbol id="ni-phone" viewBox="0 0 24 24">
+        <rect x="7" y="2" width="10" height="20" rx="2"/>
+        <path d="M10 5h4M11 18h2"/>
+      </symbol>
+      <symbol id="ni-sliders" viewBox="0 0 24 24">
+        <path d="M4 7h10M18 7h2M4 17h2M10 17h10"/>
+        <circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>
+      </symbol>
+      <symbol id="ni-chart" viewBox="0 0 24 24">
+        <path d="M4 20V4M4 20h16M7 15l4-4 3 2 5-6"/>
+      </symbol>
+      <symbol id="ni-flow" viewBox="0 0 24 24">
+        <circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/>
+        <path d="M7 6h10M6 8v4h6v4M18 8v4h-6"/>
+      </symbol>
+      <symbol id="ni-text" viewBox="0 0 24 24">
+        <path d="M5 6h14M5 10h14M5 14h9M5 18h11"/>
+      </symbol>
+      <symbol id="ni-calc" viewBox="0 0 24 24">
+        <rect x="5" y="2" width="14" height="20" rx="2"/>
+        <path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/>
+      </symbol>
+      <symbol id="ni-hash" viewBox="0 0 24 24">
+        <path d="M10 3 8 21M16 3l-2 18M4 9h16M3 15h16"/>
+      </symbol>
+      <symbol id="ni-scope" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <path d="M6 12h3l2-5 3 10 2-5h2"/>
+      </symbol>
+      <symbol id="ni-screen" viewBox="0 0 24 24">
+        <rect x="2.5" y="4" width="19" height="13" rx="2"/>
+        <path d="M8 21h8M12 17v4"/>
+      </symbol>
+      <symbol id="ni-debug" viewBox="0 0 24 24">
+        <path d="M8 8h8v8a4 4 0 0 1-8 0V8Z"/>
+        <path d="M9 8V6a3 3 0 0 1 6 0v2M4 11h4M16 11h4M4 16h4M16 16h4M5 7l3 2M19 7l-3 2M5 20l3-2M19 20l-3-2"/>
+      </symbol>
+      <symbol id="ni-logic" viewBox="0 0 24 24">
+        <path d="M3 12h3V7h4v10h4V7h4v5h3M3 4v16M21 4v16"/>
+      </symbol>
+      <symbol id="ni-settings" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>
+      </symbol>
+      <symbol id="ni-palette" viewBox="0 0 24 24">
+        <path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 0-4h-.4a2 2 0 0 1 0-4H16a5 5 0 0 0 5-5c0-3-4-5-9-5Z"/>
+        <circle cx="7.5" cy="9" r="1"/><circle cx="10" cy="6.5" r="1"/><circle cx="14" cy="6.5" r="1"/>
+      </symbol>
+      <symbol id="ni-keyboard" viewBox="0 0 24 24">
+        <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+        <path d="M5 9h.01M8 9h.01M11 9h.01M14 9h.01M17 9h.01M19 9h.01M5 12h.01M8 12h.01M11 12h.01M14 12h.01M17 12h.01M19 12h.01M7 15h10"/>
+      </symbol>
+      <symbol id="ni-server" viewBox="0 0 24 24">
+        <rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/>
+        <path d="M8 6.5h.01M8 17.5h.01M12 6.5h5M12 17.5h5"/>
+      </symbol>
+      <symbol id="ni-network" viewBox="0 0 24 24">
+        <circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/>
+        <path d="m7.3 10.9 9.4-3.8M7.3 13.1l9.4 3.8"/>
+      </symbol>
+      <symbol id="ni-database" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/>
+        <path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/>
+      </symbol>
+      <symbol id="ni-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.2 1-1.2 1.7v.4"/>
+        <path d="M12 17h.01"/>
+      </symbol>
+      <symbol id="ni-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>
+      </symbol>
+      <symbol id="ni-folder-plus" viewBox="0 0 24 24">
+        <path d="M3 6h7l2 2h9v11H3V6Z"/>
+        <path d="M12 11v6M9 14h6"/>
+      </symbol>
+      <symbol id="ni-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </symbol>
+      <symbol id="ni-sidebar" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/>
+      </symbol>
+      <symbol id="ni-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="m15.5 15.5 4.5 4.5"/>
+      </symbol>
+      <symbol id="ni-layers" viewBox="0 0 24 24">
+        <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+        <path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>
+      </symbol>
+      <symbol id="ni-fit" viewBox="0 0 24 24">
+        <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>
+      </symbol>
+      <symbol id="ni-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14"/>
+      </symbol>
+      <symbol id="ni-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14"/>
+      </symbol>
+      <symbol id="ni-play" viewBox="0 0 24 24">
+        <path d="m8 5 11 7-11 7V5Z"/>
+      </symbol>
+      <symbol id="ni-file-binary" viewBox="0 0 24 24">
+        <path d="M6 2h8l4 4v16H6V2Z"/>
+        <path d="M14 2v5h4M9 12h2v4H9v-4ZM14 12h1.5a1.5 1.5 0 0 1 0 3H14v-3Z"/>
+      </symbol>
+      <symbol id="ni-arrow-left" viewBox="0 0 24 24">
+        <path d="M20 12H4m6-6-6 6 6 6"/>
+      </symbol>
+      <symbol id="ni-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9Z"/>
+      </symbol>
+      <symbol id="ni-external" viewBox="0 0 24 24">
+        <path d="M14 4h6v6M20 4l-9 9"/>
+        <path d="M18 13v6H5V6h6"/>
+      </symbol>
+      <symbol id="ni-edit" viewBox="0 0 24 24">
+        <path d="m4 16-1 5 5-1L19 9l-4-4L4 16Z"/>
+        <path d="m13 7 4 4"/>
+      </symbol>
+      <symbol id="ni-x" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18"/>
+      </symbol>
+    </svg>
+    <div id="ui-root">
+    <div id="kd-scene" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="kd-dyn-layer" class="kd-dyn-layer" aria-hidden="true">
+      <span class="kd-dyn-orb o1"></span>
+      <span class="kd-dyn-orb o2"></span>
+      <span class="kd-dyn-orb o3"></span>
+      <span class="kd-dyn-grid"></span>
+      <span class="kd-dyn-sweep"></span>
+      <canvas id="kd-dyn-canvas" class="kd-dyn-canvas" hidden></canvas>
+    </div>
+    <div id="kd-bg-layer" class="kd-bg-layer" aria-hidden="true" hidden>
+      <div id="kd-bg-a" class="kd-bg-slot"></div>
+      <div id="kd-bg-b" class="kd-bg-slot"></div>
+      <div id="kd-bg-scrim" class="kd-bg-scrim"></div>
+    </div>
+    <header class="titlebar" id="titlebar">
+      <div class="tb-left">
+        <span class="tb-brand"><span class="tb-logo">K</span><span class="tb-name">KDock</span></span>
+        <nav class="tb-menu" id="tb-menu" aria-label="应用菜单"></nav>
+      </div>
+      <div class="tb-center">
+        <span class="tb-page" id="tb-page">传输</span>
+      </div>
+      <div class="tb-right">
+        <span id="status-chip" class="chip">未连接</span>
+        <span id="ip-location-chip" class="chip ipchip" title="公网 IP 归属地">公网 IP：未获取</span>
+        <button id="tb-params" class="tb-icon" title="收起参数区"><svg class="tb-paramsico" aria-hidden="true"><use href="#ni-sidebar"></use></svg></button>
+        <button id="tb-update" class="tb-update" title="发现新版本" aria-label="发现新版本" hidden>
+          <span class="tb-update-ring" aria-hidden="true"></span>
+          <svg class="tb-update-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <clipPath id="tb-update-arrow-clip">
+                <rect x="0" y="0" width="24" height="19"/>
+              </clipPath>
+            </defs>
+            <g class="tb-update-arrow-window" clip-path="url(#tb-update-arrow-clip)">
+              <g class="tb-update-arrow">
+                <path d="M12 4v11"/><path d="m8 11 4 4 4-4"/>
+              </g>
+            </g>
+            <path class="tb-update-line" d="M5 19h14"/>
+          </svg>
+        </button>
+        <button id="tb-settings" class="tb-chip" title="设置（Ctrl+, ）"><svg class="tbs-svg" aria-hidden="true"><use href="#ni-settings"></use></svg><span class="tbs-txt">设置</span></button>
+        <div class="tb-win">
+          <button id="win-min" class="tb-wbtn" title="最小化">–</button>
+          <button id="win-max" class="tb-wbtn" title="最大化 / 还原">□</button>
+          <button id="win-close" class="tb-wbtn close" title="关闭（按设置可收进托盘）">×</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Agent 通用弹窗：确认 / 输入（WebView2 的 confirm/prompt 是空实现，必须自己做） -->
+    <div id="ag-dlg" class="modal" role="dialog" aria-modal="true" aria-labelledby="ag-dlg-title" hidden>
+      <div class="dlgbox">
+        <div class="dlghead">
+          <div class="dlgtitle" id="ag-dlg-title">确认</div>
+          <button type="button" id="ag-dlg-close" class="dlgclose" title="关闭" aria-label="关闭">×</button>
+        </div>
+        <div class="dlgtext" id="ag-dlg-text"></div>
+        <input id="ag-dlg-input" class="dlginput" hidden />
+        <div class="trow dlgacts">
+          <span class="grow"></span>
+          <button id="ag-dlg-cancel" class="btn small">取消</button>
+          <button id="ag-dlg-ok" class="btn small primary">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="app-update-dlg" class="modal" role="dialog" aria-modal="true" aria-labelledby="app-update-title" hidden>
+      <div class="dlgbox">
+        <div class="dlghead">
+          <div class="dlgtitle" id="app-update-title" data-en="New version available">发现新版本</div>
+          <button type="button" id="app-update-close" class="dlgclose" title="关闭" aria-label="关闭">×</button>
+        </div>
+        <div class="dlgtext" id="app-update-text"></div>
+        <div id="app-update-progress" class="updprogress" hidden><div id="app-update-progress-bar"></div></div>
+        <div id="app-update-status" class="updstatus" hidden></div>
+        <div class="trow dlgacts">
+          <button id="app-update-skip" class="btn small" data-en="Skip this version">本次跳过</button>
+          <button id="app-update-later" class="btn small" data-en="Remind me later">稍后提醒</button>
+          <span class="grow"></span>
+          <button id="app-update-manual" class="btn small" data-en="Open installer" hidden>手动安装</button>
+          <button id="app-update-download" class="btn small primary" data-en="Download in background">后台下载</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置（原来的"配色与设置"弹层搬进来了；供应商/模型也在这里） -->
+    <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="modalbox">
+        <div class="modalhead">
+          <span class="modaltitle" id="settings-title">设置</span>
+          <span class="grow"></span>
+          <button id="settings-close" class="tb-wbtn" aria-label="关闭">×</button>
+        </div>
+        <div class="modalbody">
+          <div class="modalnav">
+            <div class="modalnav-group">
+              <div class="modalnav-label">基础</div>
+              <button class="modaltab active" data-set="general">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-settings"></use></svg>
+                <span class="modaltab-copy"><b>通用</b><small>界面与运行习惯</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+              <button class="modaltab" data-set="theme">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-palette"></use></svg>
+                <span class="modaltab-copy"><b>主题与配色</b><small>外观与显示比例</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+              <button class="modaltab" data-set="shortcuts">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-keyboard"></use></svg>
+                <span class="modaltab-copy"><b>快捷键</b><small>录制与冲突检查</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+            </div>
+            <div class="modalnav-group">
+              <div class="modalnav-label">Agent 与工具</div>
+              <button class="modaltab" data-set="model">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-sparkles"></use></svg>
+                <span class="modaltab-copy"><b>模型与供应商</b><small>模型、密钥与能力</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+              <button class="modaltab" data-set="skills">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-layers"></use></svg>
+                <span class="modaltab-copy"><b>技能</b><small>流程、指导与归档</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+              <button class="modaltab" data-set="tools">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-sliders"></use></svg>
+                <span class="modaltab-copy"><b>工具</b><small>能力开关与检索</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+              <button class="modaltab" data-set="mcp">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-server"></use></svg>
+                <span class="modaltab-copy"><b>MCP</b><small>服务、请求头与测试</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+            </div>
+            <div class="modalnav-group">
+              <div class="modalnav-label">连接与系统</div>
+              <button class="modaltab" data-set="kb">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-globe"></use></svg>
+                <span class="modaltab-copy"><b>浏览器</b><small>共享首页与登录态</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+              <button class="modaltab" data-set="netip">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-network"></use></svg>
+                <span class="modaltab-copy"><b>网络与归属地</b><small>归属、配额与重试</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+              <button class="modaltab" data-set="cache">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-database"></use></svg>
+                <span class="modaltab-copy"><b>本地数据与缓存</b><small>数据目录与清理</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+              <button class="modaltab" data-set="help">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-help"></use></svg>
+                <span class="modaltab-copy"><b>帮助</b><small>流程与故障排查</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+              <button class="modaltab" data-set="about">
+                <svg class="modalnavico" aria-hidden="true"><use href="#ni-info"></use></svg>
+                <span class="modaltab-copy"><b>关于与数据</b><small>版本、许可与更新</small></span>
+                <span class="modaltab-arrow">›</span>
+              </button>
+            </div>
+          </div>
+          <div class="modalcontent">
+            <header class="settings-section-head">
+              <h2 id="set-section-title">通用</h2>
+            </header>
+            <div class="settings-panes">
+            <div class="setpane" data-setpane="general">
+              <div class="cardtitle">界面</div>
+              <div class="field"><label>语言</label><div class="trow">
+                <button id="set-lang-zh" class="btn small">中文</button>
+                <button id="set-lang-en" class="btn small">English</button>
+              </div></div>
+              <div class="cardtitle">输出与日志</div>
+              <div class="trow">
+                <input id="set-output-dir" class="dirinput grow" placeholder="留空 = 默认目录（下载 / 临时目录）" />
+                <button id="set-output-dir-pick" class="btn small">选择目录</button>
+                <button id="set-output-dir-open" class="btn small">打开</button>
+              </div>
+              <p class="hint" data-en="Stores logs, tool output, captures, and downloads. Created automatically if missing.">保存日志、工具输出、采集与下载文件，不存在时自动创建。</p>
+              <div class="cardtitle">行为</div>
+              <div class="trow"><label class="ts-switch"><input type="checkbox" id="opt-tray" /><span class="ts-switch-track"></span><span>关闭到托盘</span></label></div>
+              <div class="trow"><label class="ts-switch"><input type="checkbox" id="opt-autostart" /><span class="ts-switch-track"></span><span>开机自启</span></label></div>
+              <div class="trow"><label class="ts-switch"><input type="checkbox" id="opt-reconnect" checked /><span class="ts-switch-track"></span><span>断线自动重连</span></label></div>
+              <div class="trow"><label class="ts-switch"><input type="checkbox" id="opt-ascii-default" /><span class="ts-switch-track"></span><span data-en="Default to ASCII mode (global)">默认开启 ASCII 交互（全局）</span></label></div>
+              <p class="hint" data-en="Can be overridden per connection under Transfer → More → Interaction.">可在「传输 → 更多 → 交互」按连接单独覆盖。</p>
+            </div>
+            <div class="setpane" data-setpane="theme" hidden>
+              <div id="theme-studio-root" class="ts-root"></div>
+              <div class="cardtitle" data-en="Text size &amp; UI scale">字号与界面缩放</div>
+              <div class="trow theme-scale-row">
+                <div class="theme-scale-item">
+                  <label class="lb" for="ui-font-scale">字号</label>
+                  <select id="ui-font-scale" class="tight"></select>
+                </div>
+                <div class="theme-scale-item">
+                  <label class="lb" for="ui-zoom" data-en="UI scale">界面缩放</label>
+                  <select id="ui-zoom" class="tight"></select>
+                </div>
+              </div>
+              <p class="hint" data-en="Stacks on top of the OS display scale.">自动叠加系统显示缩放。</p>
+              <div class="fontstudio">
+                <div class="fontstudio-head">
+                  <span class="fontstudio-badge" aria-hidden="true">Aa</span>
+                  <div>
+                    <strong data-en="Interface font">界面字体</strong>
+                    <span data-en="Code and HEX areas keep a monospaced font.">代码与 HEX 区域保持等宽字体。</span>
+                  </div>
+                </div>
+                <div class="fontstudio-row">
+                  <label class="lb" for="ui-font" data-en="Font preset">字体预设</label>
+                  <select id="ui-font" class="tight grow"></select>
+                  <button id="ui-font-reset" class="btn small" data-en="Restore default">恢复默认</button>
+                </div>
+                <input id="ui-font-custom" class="fontstudio-custom" hidden
+                       data-en-ph="Enter an installed font name, e.g. MiSans / HarmonyOS Sans SC"
+                       placeholder="输入系统已安装的字体名，例如 MiSans / HarmonyOS Sans SC" />
+                <div id="ui-font-preview" class="fontstudio-preview" aria-live="polite">
+                  <b data-en="KDock Device Debugging">KDock 设备调试</b>
+                  <span data-en="Agent · firmware analysis · Serial 01:23:45">Agent · 固件分析 · Serial 01:23:45</span>
+                  <small>The quick brown fox jumps over the lazy dog. 0123456789</small>
+                </div>
+              </div>
+            </div>
+            <div class="setpane" data-setpane="shortcuts" hidden>
+              <div id="set-shortcuts"></div>
+            </div>
+            <div class="setpane" data-setpane="model" hidden>
+              <div class="segtabs" id="ag-prov-tabs">
+                <button class="segtab active" data-provtab="use">已配置</button>
+                <button class="segtab" data-provtab="new">添加模型</button>
+              </div>
+
+              <!-- ① 使用：只挑"用哪个"，行内只有编辑 / 删除 -->
+              <div class="provtab" data-provtab-pane="use">
+                <div class="provcurrent">
+                  <div class="provcurrent-copy">
+                    <span class="provcurrent-kicker">当前模型</span>
+                    <strong id="ag-provider-name">尚未选择</strong>
+                    <span id="ag-provider-meta" class="provcurrent-meta">添加一个模型后即可开始对话</span>
+                  </div>
+                  <select id="ag-provider" hidden></select>
+                </div>
+
+                <div class="cardtitle">模型
+                  <span class="grow"></span>
+                  <button id="ag-prov-add" class="btn small primary">＋ 添加模型</button>
+                </div>
+                <div id="ag-prov-list" class="agentlist provlist"></div>
+
+                <div class="prov-footer">
+                  <button id="ag-prov-import" class="btn small">导入…</button>
+                  <button id="ag-prov-export" class="btn small">导出…</button>
+                  <button id="ag-prov-testall" class="btn small">全部测试</button>
+                </div>
+                <p class="hint" data-en="Import / export excludes API keys.">导入 / 导出不含 API Key。</p>
+              </div>
+
+              <!-- ② 添加模型：先选预设，再填表单；模型目录是另一条入口 -->
+              <div class="provtab" data-provtab-pane="new" hidden>
+                <div class="provwizard-head">
+                  <button id="ag-prov-back" class="provback" title="返回">←</button>
+                  <div class="provwizard-copy">
+                    <div class="provwizard-title" id="ag-prov-new-title">添加模型</div>
+                    <div class="provwizard-sub" id="ag-prov-new-sub">选择来源，再填写连接信息</div>
+                  </div>
+                  <span class="provstep-pill" id="ag-prov-step">1 / 2</span>
+                </div>
+
+                <section id="ag-prov-step-pick" class="provstep-pick">
+                  <div class="provsource-head">
+                    <span>从预设开始</span>
+                    <span class="grow"></span>
+                    <button id="ag-open-catalog" class="btn small">从模型目录选择</button>
+                  </div>
+                  <div id="ag-preset-grid" class="preset-grid"></div>
+                  <p class="hint" data-en="Presets prefill endpoint and defaults; just add your API key.">选中预设后自动带入默认参数，仅需填写 API Key。</p>
+                </section>
+
+                <section id="ag-prov-step-form" hidden>
+                  <div id="ag-prov-selected-preset" class="provselected"></div>
+                  <div class="field"><label for="ag-p-name">名字</label><input id="ag-p-name" placeholder="DeepSeek" /></div>
+                  <div class="field"><label for="ag-p-endpoint">地址</label><input id="ag-p-endpoint" placeholder="https://api.deepseek.com/v1" /></div>
+                  <div class="field"><label for="ag-p-kind">接口格式</label>
+                    <select id="ag-p-kind">
+                      <option value="openai">OpenAI 兼容（/chat/completions）</option>
+                      <option value="anthropic">Anthropic（/v1/messages）</option>
+                    </select>
+                  </div>
+                  <div class="field"><label for="ag-p-model">模型</label>
+                    <div class="inline grow">
+                      <input id="ag-p-model" class="grow" placeholder="deepseek-chat" list="ag-model-list" />
+                      <select id="ag-model-pick" class="tight" title="从已获取的模型列表中选择" hidden></select>
+                    </div>
+                    <datalist id="ag-model-list"></datalist>
+                  </div>
+                  <div class="modelcap-grid">
+                    <div class="field ag-limit-field"><label for="ag-p-ctx">上下文窗口</label>
+                      <input id="ag-p-ctx" class="num ag-token-input" type="number" inputmode="numeric"
+                             value="128000" min="8192" max="10000000" step="1"
+                             title="这个模型最多能记多少 token" />
+                    </div>
+                    <div class="field ag-limit-field"><label for="ag-p-res">最大输出 tokens</label>
+                      <input id="ag-p-res" class="num ag-token-input" type="number" inputmode="numeric"
+                             value="32768" min="1024" max="65536" step="1"
+                             title="单次回复最多多少 token；思考内容也计入这个额度" />
+                    </div>
+                  </div>
+                  <div class="chips modelctx-presets" id="ag-ctx-presets">
+                    <button class="chipbtn" data-ctx="32000">32K</button>
+                    <button class="chipbtn" data-ctx="65536">64K</button>
+                    <button class="chipbtn" data-ctx="128000">128K</button>
+                    <button class="chipbtn" data-ctx="200000">200K</button>
+                    <button class="chipbtn" data-ctx="262144">256K</button>
+                    <button class="chipbtn" data-ctx="512000">512K</button>
+                    <button class="chipbtn" data-ctx="1000000">1M</button>
+                  </div>
+                  <div class="field"><label for="ag-p-key">API Key</label>
+                    <input id="ag-p-key" type="password" placeholder="粘贴 Key（已保存的会留空）" />
+                  </div>
+                  <div class="modelcap-switches">
+                    <label class="chk"><input type="checkbox" id="ag-p-tools" checked /> 支持工具调用</label>
+                    <label class="chk"><input type="checkbox" id="ag-p-stream" checked /> 流式输出</label>
+                  </div>
+                  <details class="provadvanced" id="ag-prov-advanced">
+                    <summary>
+                      <span>推理与计费</span>
+                      <span class="grow"></span>
+                      <span id="ag-prov-advanced-summary" class="provsummary">默认 · 按量计费</span>
+                    </summary>
+                    <div class="field"><label>可用思考强度</label>
+                      <div id="ag-p-reasoning-modes" class="effortchips"></div>
+                    </div>
+                    <p class="hint" data-en="Enable only levels supported by this model to avoid 400 errors.">仅勾选模型支持的档位，未支持的档位可能返回 400。</p>
+                    <div class="field"><label for="ag-p-reasoning">默认思考强度</label>
+                      <select id="ag-p-reasoning">
+                        <option value="">跟随模型默认</option>
+                      </select>
+                    </div>
+                    <div class="trow">
+                      <button id="ag-p-reason-test" class="btn small">测试真实思考强度</button>
+                      <span id="ag-p-reason-test-state" class="lb"></span>
+                    </div>
+                    <div id="ag-p-reason-result" class="reasonresult" hidden></div>
+                    <p class="hint" data-en="Sends one short request per checked level (uses a small amount of tokens); hidden-CoT models may report 0 chars.">向已勾选档位各发一次短请求（消耗少量 token）；隐藏 CoT 可能显示 0 字。</p>
+                    <div class="field"><label for="ag-p-price-cur">价格</label>
+                      <select id="ag-p-price-cur" class="tight">
+                        <option value="USD">美元 / 百万 token</option>
+                        <option value="CNY">人民币 / 百万 token</option>
+                      </select>
+                    </div>
+                    <div class="trow">
+                      <label class="chk"><input type="checkbox" id="ag-p-peak-enabled" /> 启用峰谷计费</label>
+                    </div>
+                    <div class="field"><label>峰价</label>
+                      <div class="pricegrid">
+                        <input id="ag-p-peak-hit" class="num" type="number" min="0" step="any" placeholder="缓存命中" />
+                        <input id="ag-p-peak-miss" class="num" type="number" min="0" step="any" placeholder="缓存未命中" />
+                        <input id="ag-p-peak-out" class="num" type="number" min="0" step="any" placeholder="输出" />
+                      </div>
+                    </div>
+                    <div class="field"><label>谷价</label>
+                      <div class="pricegrid">
+                        <input id="ag-p-offpeak-hit" class="num" type="number" min="0" step="any" placeholder="缓存命中" />
+                        <input id="ag-p-offpeak-miss" class="num" type="number" min="0" step="any" placeholder="缓存未命中" />
+                        <input id="ag-p-offpeak-out" class="num" type="number" min="0" step="any" placeholder="输出" />
+                      </div>
+                    </div>
+                    <div class="field"><label for="ag-p-temp">温度</label>
+                      <input id="ag-p-temp" class="num" type="number" step="0.1" min="0" max="2" value="0.2" list="ag-temp-list" />
+                      <datalist id="ag-temp-list">
+                        <option value="0"></option><option value="0.2"></option><option value="0.6"></option>
+                        <option value="0.9"></option><option value="1"></option>
+                      </datalist>
+                    </div>
+                    <p class="hint" data-en="0 is most deterministic (0–0.3 recommended for debugging); higher is more creative.">0 更稳定（调试建议 0~0.3），越高越发散。</p>
+                  </details>
+                  <details class="provadvanced" id="ag-prov-meta">
+                    <summary><span>内部 ID 与维护</span><span class="grow"></span><span class="provsummary">一般无需修改</span></summary>
+                    <div class="field"><label for="ag-p-id">内部 ID</label><input id="ag-p-id" data-en-ph="Auto-generated if empty" placeholder="留空自动生成" /></div>
+                    <p class="hint" data-en="Keep the original ID when editing an existing model.">编辑已有模型时请保持原 ID。</p>
+                  </details>
+                  <div class="trow">
+                    <button id="ag-p-models" class="btn small">拉模型列表</button>
+                    <button id="ag-p-ping" class="btn small" data-en-title="Test with current form values without saving" title="使用当前表单参数直接测试，无需先保存">测试</button>
+                  </div>
+                  <p class="hint" id="ag-key-hint"></p>
+                  <div class="trow endcap">
+                    <button id="ag-prov-cancel" class="btn small">返回模型列表</button>
+                    <span class="grow"></span>
+                    <button id="ag-prov-save" class="btn primary">保存并使用</button>
+                  </div>
+                </section>
+              </div>
+
+              <div class="provtab" data-provtab-pane="catalog" hidden>
+                <div class="provwizard-head compact">
+                  <button id="md-back" class="provback" title="返回">←</button>
+                  <div class="provwizard-copy">
+                    <div class="provwizard-title">从模型目录添加</div>
+                    <div class="provwizard-sub" data-en="models.dev (OpenAI-compatible &amp; Anthropic)">models.dev（仅列 OpenAI 兼容 / Anthropic 模型）</div>
+                  </div>
+                </div>
+                <div class="trow">
+                  <input id="md-search" class="dirinput grow" placeholder="搜索模型或供应商，例如 claude / deepseek / glm" />
+                  <button id="md-refresh" class="btn small">刷新目录</button>
+                  <span id="md-state" class="lb"></span>
+                </div>
+                <div class="mdgrid">
+                  <div id="md-providers" class="mdproviders"></div>
+                  <div id="md-models" class="mdmodels"></div>
+                </div>
+                <div id="md-pick" class="mdpick" hidden>
+                  <div class="trow">
+                    <span id="md-pick-title" class="mdpick-title"></span>
+                    <span class="grow"></span>
+                    <span id="md-pick-badges" class="chips"></span>
+                  </div>
+                  <div id="md-pick-meta" class="lb"></div>
+                  <div class="field"><label for="md-key">API Key</label>
+                    <input id="md-key" type="password" placeholder="粘贴 Key" /></div>
+                  <details class="adv">
+                    <summary>连接设置</summary>
+                    <div class="field"><label for="md-endpoint">地址</label><input id="md-endpoint" /></div>
+                    <div class="field"><label for="md-id">ID</label><input id="md-id" /></div>
+                  </details>
+                  <div class="trow">
+                    <button id="md-add" class="btn primary">添加并使用</button>
+                    <span id="md-pick-state" class="lb"></span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+            <!-- 缓存：所有持久化数据一览 + 按类删除 -->
+            <div class="setpane" data-setpane="netip" hidden>
+              <div class="cardtitle" data-en="Public IP location">公网 IP 归属</div>
+              <div id="netip-summary" class="aginfo"></div>
+              <p class="hint" data-en="Shows country/region only without saving your public IP; re-probes on network or proxy changes.">仅显示国家/地区，不保存公网 IP；网络或代理变化时自动探测。</p>
+              <div class="cardtitle" data-en="Request budget">请求预算</div>
+              <div id="netip-budget" class="aginfo"></div>
+              <div class="cardtitle" data-en="Triggers and retries">触发与重试</div>
+              <div class="trow">
+                <label class="lb" for="netip-retry" data-en="Retries after network loss">断网重试次数</label>
+                <input id="netip-retry" class="tight" type="number" min="0" max="10" step="1" />
+                <label class="lb" for="netip-debounce" data-en="Debounce (ms)">防抖（毫秒）</label>
+                <input id="netip-debounce" class="tight" type="number" min="200" max="60000" step="100" />
+              </div>
+              <div class="trow">
+                <button id="netip-save" class="btn small primary" data-en="Save settings">保存设置</button>
+                <button id="netip-refresh" class="btn small" data-en="Refresh now">手动刷新</button>
+                <span class="grow"></span>
+                <span id="netip-state" class="lb"></span>
+              </div>
+              <p class="hint" data-en="Retries apply to manual refresh only (max 10); automatic probes use exponential backoff.">重试仅用于手动刷新（上限 10 次）；自动探测采用指数退避。</p>
+            </div>
+            <div class="setpane" data-setpane="cache" hidden>
+              <div class="cachehero">
+                <span class="cachehero-ico" aria-hidden="true"><svg><use href="#ni-database"></use></svg></span>
+                <div class="cachehero-copy">
+                  <strong>本地数据与缓存</strong>
+                  <p data-en="Clear local config, sessions, and cache by category; the app restarts after deletion.">按类清理本机配置、会话与缓存；删除完成后自动重启应用。</p>
+                </div>
+                <button id="cache-reload" class="btn small">↻ 刷新</button>
+              </div>
+              <div class="cachetoolbar">
+                <div class="cachetoolbar-select">
+                  <button id="cache-all" class="btn small">全选</button>
+                  <button id="cache-none" class="btn small">全不选</button>
+                </div>
+                <span class="grow"></span>
+                <span id="cache-sum" class="lb"></span>
+                <button id="cache-del" disabled class="btn small danger">删除选中</button>
+              </div>
+              <div id="cache-list" class="cache-list"></div>
+            </div>
+
+            <div class="setpane" data-setpane="help" hidden>
+              <p class="hint" data-en="Press F1 anytime for context help.">按 F1 可随时打开当前页帮助。</p>
+              <div class="trow">
+                <button id="set-help-open" class="btn small primary">打开当前页帮助</button>
+                <span class="grow"></span>
+                <span id="set-help-current" class="lb"></span>
+              </div>
+              <div id="set-help-list" class="helpindex"></div>
+            </div>
+
+            <div class="setpane about-pane" data-setpane="about" hidden>
+              <section class="about-card">
+                <div class="about-hero">
+                  <div class="about-brand">
+                    <span class="about-logo" aria-hidden="true">K</span>
+                    <div class="about-brand-copy">
+                      <div class="about-brand-row">
+                        <strong class="about-name">KDock</strong>
+                        <span id="set-about-ver-badge" class="about-ver-badge">v0.1.0</span>
+                      </div>
+                      <span class="about-tagline" data-en="Open-source embedded workbench">开源嵌入式调试与 AI 工作台</span>
+                    </div>
+                  </div>
+                  <div class="about-hero-acts">
+                    <button id="set-check-update" class="btn small primary">检查更新</button>
+                    <button id="set-open-changelog" class="btn small">更新日志</button>
+                  </div>
+                </div>
+                <div id="set-update-status" class="about-update-status updatestatus"></div>
+                <div id="set-about" class="aginfo about-kv"></div>
+                <div class="about-links">
+                  <button id="set-open-github" class="btn small">GitHub 仓库</button>
+                  <button id="set-open-author" class="btn small">作者主页</button>
+                </div>
+              </section>
+
+              <section class="about-card">
+                <div class="about-card-head">
+                  <h3 class="about-card-title">版本信息</h3>
+                </div>
+                <div id="set-versioning" class="aginfo about-kv"></div>
+              </section>
+
+              <section class="about-card">
+                <div class="about-card-head">
+                  <h3 class="about-card-title">数据目录</h3>
+                  <button id="set-datadir-open" class="btn small" hidden data-en="Open folder">打开目录</button>
+                </div>
+                <div id="set-datadir" class="aginfo about-kv"></div>
+              </section>
+
+              <details class="adv about-tools">
+                <summary>内置工具总览</summary>
+                <div id="ag-tool-list" class="agentlist"></div>
+              </details>
+            </div>
+
+            <!-- 技能：技能 / 全局指导 / 斜杠指令（按需懒加载 Skills Studio） -->
+            <div class="setpane" data-setpane="skills" hidden>
+              <div id="skills-studio-root" class="sms-root"></div>
+            </div>
+
+            <!-- 工具：只读清单 + 开关 -->
+            <div class="setpane" data-setpane="tools" hidden>
+              <div class="cardtitle" data-en="Available tools">可用工具<span class="grow"></span><span id="set-tool-sum" class="lb"></span></div>
+              <p class="hint" data-en="Disable unused tools to reduce mis-calls; changes apply to new sessions.">关闭不需要的工具可减少误调；开关对新会话生效。</p>
+              <input id="set-tool-filter" class="dirinput" placeholder="搜索工具名 / 说明" />
+              <div id="set-tool-list" class="agentlist scrollable"></div>
+            </div>
+
+            <!-- MCP：服务卡片列表 + 表单 / JSON 导入子视图（按需懒加载 MCP Studio） -->
+            <div class="setpane" data-setpane="mcp" hidden>
+              <div id="mcp-studio-root" class="sms-root"></div>
+            </div>
+
+            <!-- 共享内部浏览器：浏览器页与 Agent 浏览器共用同一个当前页面 -->
+            <div class="setpane" data-setpane="kb" hidden>
+              <div class="field"><label for="set-kb-home">首页</label>
+                <input id="set-kb-home" placeholder="https://…（可留空）" /></div>
+              <div class="trow">
+                <button id="set-kb-save" class="btn small primary">保存</button>
+                <button id="set-kb-go" class="btn small">打开浏览器</button>
+                <span class="grow"></span>
+                <span id="set-kb-state" class="lb"></span>
+              </div>
+              <p class="hint" data-en="Shared with the Agent browser sidebar.">浏览器页与 Agent 侧栏共用同一页面与登录态。</p>
+            </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 上下文帮助：所有页面的标题栏 ?、F1、设置里的帮助入口都落到这里 -->
+    <div id="help-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+      <div class="modalbox helpbox">
+        <div class="modalhead helphead">
+          <span class="helphead-icon" aria-hidden="true">
+            <svg><use href="#ni-help"></use></svg>
+          </span>
+          <div class="helphead-copy">
+            <span class="modaltitle" id="help-title" data-en="Help center">帮助中心</span>
+            <span id="help-page-label" class="modal-subtitle" data-en="Browse help by page">按页面浏览功能说明</span>
+          </div>
+          <span class="grow"></span>
+          <span class="help-keyhint"><kbd>F1</kbd><span data-en="Current page">当前页面</span></span>
+          <button id="help-close" class="tb-wbtn" aria-label="关闭">×</button>
+        </div>
+        <div class="modalbody helpbody">
+          <aside class="helppane">
+            <div class="helpnavhead">
+              <b data-en="Pages">页面</b>
+              <span id="help-page-count"></span>
+            </div>
+            <label class="helpsearch">
+              <svg aria-hidden="true"><use href="#ni-search"></use></svg>
+              <input id="help-search" type="search"
+                     placeholder="搜索页面或功能"
+                     data-en-ph="Search pages or features" />
+            </label>
+            <div id="help-nav" class="helpnav"></div>
+            <div id="help-nav-empty" class="helpnavempty" data-en="No matching pages" hidden>没有匹配的页面</div>
+          </aside>
+          <div class="modalcontent helpcontent">
+            <div class="helpdoc">
+              <div id="help-crumb" class="helpcrumb"></div>
+              <div id="help-body"></div>
+            </div>
+            <footer class="helppager">
+              <button id="help-prev" class="helppagerbtn" type="button">
+                <span data-en="Previous page">上一页</span>
+                <b id="help-prev-title"></b>
+              </button>
+              <span id="help-position" class="helppager-state"></span>
+              <button id="help-next" class="helppagerbtn next" type="button">
+                <span data-en="Next page">下一页</span>
+                <b id="help-next-title"></b>
+              </button>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 自绘窗口缩放把手（无边框窗口没有系统边框可拖） -->
+    <div class="rsz n" data-edge="n"></div>
+    <div class="rsz s" data-edge="s"></div>
+    <div class="rsz w" data-edge="w"></div>
+    <div class="rsz e" data-edge="e"></div>
+    <div class="rsz nw" data-edge="nw"></div>
+    <div class="rsz ne" data-edge="ne"></div>
+    <div class="rsz sw" data-edge="sw"></div>
+    <div class="rsz se" data-edge="se"></div>
+
+    <main class="split">
+      <!-- ===================== 左：二级菜单（只有导航） ===================== -->
+      <nav class="nav">
+        <button id="nav-expand" class="navbtn" title="展开 / 收起导航（窄窗口下只显示图标）"><svg class="navico" aria-hidden="true"><use href="#ni-menu"></use></svg></button>
+        <div class="navsec">
+          <div class="navgroup">调试</div>
+          <button class="navitem active" data-tab="link"><svg class="navico" aria-hidden="true"><use href="#ni-transfer"></use></svg><span>传输</span></button>
+          <button class="navitem" data-tab="usb" title="监听：本机 USB（USBPcap）/ 网络（tshark）原始数据"><svg class="navico" aria-hidden="true"><use href="#ni-monitor"></use></svg><span>监听</span></button>
+        </div>
+        <div class="navsec">
+          <div class="navgroup">AI</div>
+          <div class="navrow">
+            <button class="navitem" data-tab="agent" title="和 KDock 一起工作"><svg class="navico" aria-hidden="true"><use href="#ni-sparkles"></use></svg><span>Agent</span></button>
+            <button id="ag-ws-new" class="navmini" title="新建工作区（选一个目录）"><svg class="navico" aria-hidden="true"><use href="#ni-folder-plus"></use></svg></button>
+          </div>
+          <div id="ag-nav-tree" class="navsub"></div>
+        </div>
+        <div class="navsec">
+          <div class="navgroup">设备</div>
+          <button class="navitem" data-tab="upgrade"><svg class="navico" aria-hidden="true"><use href="#ni-firmware"></use></svg><span>固件升级</span></button>
+          <button class="navitem" data-tab="flash"><svg class="navico" aria-hidden="true"><use href="#ni-chip"></use></svg><span>烧录</span></button>
+          <button class="navitem" data-tab="files"><svg class="navico" aria-hidden="true"><use href="#ni-files"></use></svg><span>文件管理</span></button>
+          <button class="navitem" data-tab="runtime" title="固件运行结构：main 调用树 / 中断 / 库函数折叠 / 自动布局"><svg class="navico" aria-hidden="true"><use href="#ni-runtime"></use></svg><span>运行结构</span></button>
+        </div>
+        <div class="navsec">
+          <div class="navgroup">环境</div>
+          <button class="navitem" data-tab="env" title="驱动 / 工具链的一键检测与安装"><svg class="navico" aria-hidden="true"><use href="#ni-sliders"></use></svg><span>环境配置</span></button>
+        </div>
+
+        <div class="navsec">
+          <button id="nav-advanced-toggle" class="navitem navadvanced-toggle" title="展开低频开发、测量和效率工具">
+            <svg class="navico" aria-hidden="true"><use href="#ni-layers"></use></svg>
+            <span>高级工具</span>
+            <span id="nav-advanced-count" class="navcount">11</span>
+            <span class="navchev">▸</span>
+          </button>
+          <div id="nav-advanced" class="navadvanced" hidden>
+            <div class="navgroup">开发</div>
+            <button class="navitem" data-tab="cmds"><svg class="navico" aria-hidden="true"><use href="#ni-terminal"></use></svg><span>命令表</span></button>
+            <button class="navitem" data-tab="kb" title="共享内部浏览器"><svg class="navico" aria-hidden="true"><use href="#ni-book"></use></svg><span>浏览器</span></button>
+            <button class="navitem" data-tab="adb" title="安卓设备：adb 设备 / shell / 推拉文件 / 装 APK / 投屏与反向控制（scrcpy 也在这页）"><svg class="navico" aria-hidden="true"><use href="#ni-phone"></use></svg><span>安卓 ADB</span></button>
+            <button class="navitem" data-tab="debug" title="内嵌调试：GDB（MI）+ GDB Server（openocd / J-Link）"><svg class="navico" aria-hidden="true"><use href="#ni-debug"></use></svg><span>调试</span></button>
+
+            <div class="navgroup">测量</div>
+            <button class="navitem" data-tab="scope"><svg class="navico" aria-hidden="true"><use href="#ni-scope"></use></svg><span>示波器</span></button>
+            <button class="navitem" data-tab="logic"><svg class="navico" aria-hidden="true"><use href="#ni-logic"></use></svg><span>逻辑分析仪</span></button>
+            <button class="navitem" data-tab="capture" title="屏幕共享：本机桌面 / VNC（可控制键鼠）/ RTSP / RTMP / H.264（FFmpeg 解码），支持全屏与快捷键"><svg class="navico" aria-hidden="true"><use href="#ni-screen"></use></svg><span>屏幕共享</span></button>
+
+            <div class="navgroup">效率</div>
+            <button class="navitem" data-tab="chart"><svg class="navico" aria-hidden="true"><use href="#ni-chart"></use></svg><span>实时图表</span></button>
+            <button class="navitem" data-tab="seq"><svg class="navico" aria-hidden="true"><use href="#ni-flow"></use></svg><span>中控编排</span></button>
+            <button class="navitem" data-tab="batch" title="多行文本批量处理 / 逐行发到串口"><svg class="navico" aria-hidden="true"><use href="#ni-text"></use></svg><span>批量文本</span></button>
+            <button class="navitem" data-tab="calc" title="程序员计算器：表达式、32 位控制板、历史记录"><svg class="navico" aria-hidden="true"><use href="#ni-calc"></use></svg><span>计算器</span></button>
+            <button class="navitem" data-tab="datacalc" title="文件校验 / 哈希、浮点、进制字节序、AES / RSA"><svg class="navico" aria-hidden="true"><use href="#ni-hash"></use></svg><span>数据计算</span></button>
+          </div>
+        </div>
+        <div class="navfoot">
+          <button id="nav-settings" class="navitem" title="配色与设置"><svg class="navico" aria-hidden="true"><use href="#ni-settings"></use></svg><span>设置</span></button>
+        </div>
+      </nav>
+      <div class="gutter" id="gutter" title="拖动调整左栏宽度（双击复位）"></div>
+
+      <!-- ===================== 中：操作区 ===================== -->
+      <section class="work">
+        <div id="kd-work-bg-layer" class="kd-bg-layer work-scope" aria-hidden="true" hidden>
+          <div id="kd-wbg-a" class="kd-bg-slot"></div>
+          <div id="kd-wbg-b" class="kd-bg-slot"></div>
+          <div id="kd-wbg-scrim" class="kd-bg-scrim"></div>
+        </div>
+        <!-- 传输：输出 + 输入（其它页也可以共用这块日志/输入） -->
+        <div class="workpane shell" data-work="shell">
+          <div class="shellcard">
+          <div class="xfer-tabbar" id="xfer-tabbar" role="tablist" aria-label="主传输标签页">
+            <div class="xfer-tabs" id="xfer-tabs">
+              <button type="button" class="xfer-tab active" role="tab" aria-selected="true" data-tab-key="link:1">
+                <span class="xfer-tab-dot"></span>
+                <span class="xfer-tab-label">主连接#1</span>
+              </button>
+            </div>
+            <button type="button" id="xfer-tab-add" class="xfer-tab-add" title="新建主连接标签页（多串口并行）">＋</button>
+          </div>
+          <div class="xfer-terminal-host" id="xfer-terminal-host">
+          <div class="outhead">
+            <div id="upgrade-summary" hidden></div>
+            <button id="out-dir" class="outdir" title="打开输出目录">
+              <span class="ofi">📁</span>
+              <span class="crumbs" id="out-crumbs"></span>
+            </button>
+            <span class="grow"></span>
+            <!-- ASCII 交互开着时才亮的小标：以前是给整块输出区挂个 title，
+                 没开也提示"可以打字"，看着就像"这里现在是 ASCII 模式"，容易误解 -->
+            <button type="button" id="rx-hint" class="outchip" hidden
+                    title="退出 ASCII 交互">ASCII 交互</button>
+            <span class="outclock" id="out-clock" title="当前时间">--:--:--</span>
+          </div>
+          <div class="outpane">
+            <pre id="rx" class="rx lognum" tabindex="0" spellcheck="false"></pre>
+            <button id="rx-jump" class="jump" hidden title="跳到最新">↓ 最新</button>
+            <!-- 拖这个小角手手改下面输入区的高度（放在**输出框**的右下角，
+                 不要放输入框里，否则跟文本框自带的 resize 一样误导） -->
+            <div id="rx-grip" class="rxgrip" title="拖动调整输入区高度"></div>
+          </div>
+
+          <div class="toolbar">
+            <div class="trow">
+              <span class="lb">显示</span>
+              <div class="seg">
+                <label><input type="radio" name="rx-mode" value="text" checked /> 文本</label>
+                <label><input type="radio" name="rx-mode" value="hex" /> HEX</label>
+              </div>
+              <span class="sep"></span>
+              <select id="history" class="tight"><option value="" data-en="History…">历史记录…</option></select>
+              <button id="clear" class="btn small">清屏</button>
+              <span class="grow"></span>
+              <details class="more" id="more-panel" data-popover>
+                <summary class="btn small" title="传输设置">更多 ⋯</summary>
+                <div class="morebox panelbox">
+                  <section class="msec">
+                    <div class="msec-h">显示</div>
+                    <div class="mline">
+                      <label class="chk" title="显示时间戳"><input type="checkbox" id="show-ts" checked /> 时间戳</label>
+                      <label class="chk" title="显示行号"><input type="checkbox" id="show-no" /> 序号</label>
+                      <label class="chk" title="显示 RX/TX 方向"><input type="checkbox" id="show-dir" /> 方向标记</label>
+                    </div>
+                    <div class="mline">
+                      <label class="lb" for="encoding">编码</label>
+                      <select id="encoding" class="tight" title="显示编码">
+                        <option value="utf-8">UTF-8</option>
+                        <option value="gbk">GBK</option>
+                      </select>
+                    </div>
+                    <div class="mline">
+                      <label class="lb" for="rx-framing">接收分帧</label>
+                      <select id="rx-framing" class="tight" title="串口/TCP 可调；UDP 按数据报，SSH 按换行">
+                        <option value="auto">自动</option>
+                        <option value="line">按换行</option>
+                        <option value="idle">按空闲</option>
+                      </select>
+                      <select id="rx-gap" class="tight" title="接收空闲间隔">
+                        <option value="4">4 ms</option>
+                        <option value="20" selected>20 ms</option>
+                        <option value="50">50 ms</option>
+                      </select>
+                    </div>
+                    <div class="mline">
+                      <label class="chk" title="新数据自动滚到底部"><input type="checkbox" id="autoscroll" checked /> 自动滚动</label>
+                      <label class="chk" title="暂停刷新，后台继续接收"><input type="checkbox" id="pause" /> 暂停接收</label>
+                      <label class="chk" title="只显示 RX"><input type="checkbox" id="rx-only" /> 仅 RX</label>
+                    </div>
+                  </section>
+                  <section class="msec">
+                    <div class="msec-h">发送</div>
+                    <div class="mline">
+                      <label class="lb">行尾</label><select id="line-ending" class="tight"></select>
+                      <label class="chk"><input type="checkbox" id="loop" /> 循环</label>
+                      <input id="loop-ms" type="number" min="10" value="1000" class="num" /> ms
+                    </div>
+                  </section>
+                  <section class="msec">
+                    <div class="msec-h">交互</div>
+                    <div class="mline">
+                      <label class="lb" for="ascii-scope" data-en="Scope">生效范围</label>
+                      <select id="ascii-scope" class="tight" title="选择此连接跟随全局默认或独立设置">
+                        <option value="follow">跟随全局（关）</option>
+                        <option value="custom">自定义（此连接）</option>
+                      </select>
+                      <label class="chk" title="在输出区直接输入"><input type="checkbox" id="ascii-mode" /> ASCII 交互</label>
+                    </div>
+                    <div class="mline">
+                      <label class="chk" title="设备不回显时开启"><input type="checkbox" id="local-echo" /> 本地回显</label>
+                      <button id="ascii-resend" class="btn small" disabled>重发上一条</button>
+                      <button id="ascii-set-global" class="btn small" title="把当前 ASCII 开关状态设为全局默认">设为全局默认</button>
+                    </div>
+                  </section>
+                  <section class="msec">
+                    <div class="msec-h">会话日志</div>
+                    <div class="mline">
+                      <label class="lb" for="sess-dir">目录</label>
+                      <input id="sess-dir" class="dirinput" placeholder="默认目录（可选）" />
+                    </div>
+                    <div class="mline">
+                      <label class="lb" for="sess-path-tpl">路径模板</label>
+                      <input id="sess-path-tpl" class="dirinput grow" placeholder="{root}/KDock-Sessions/{target}"
+                             title="留空默认按设备归类到 KDock-Sessions/{target}；可用变量：{root} {target} {host} {port} {date} {time} {session} {index} {name} {mode}" />
+                    </div>
+                    <div id="sess-path-preview" class="sess-path-preview" title="当前标签日志保存路径预览"></div>
+                    <div class="trow">
+                      <button id="save" class="btn small">保存日志</button>
+                      <button id="load" class="btn small">加载日志</button>
+                      <button id="export" class="btn small">导出 CSV</button>
+                    </div>
+                  </section>
+                  <section class="msec">
+                    <div class="msec-h">回放</div>
+                    <div class="mline">
+                      <label class="lb" for="speed">速度</label>
+                      <input id="speed" type="number" min="0.1" step="0.1" value="1" class="num" /> x
+                      <button id="replay" class="btn small">开始回放</button>
+                    </div>
+                  </section>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="inpane txpane">
+            <textarea id="tx" rows="3" placeholder="输入文本；HEX 示例：41 54 0D 0A"></textarea>
+            <button id="send" class="btn send-inline" title="发送输入框内容">发送</button>
+          </div>
+          <div class="outfoot"></div>
+          </div>
+          <div class="xfer-compare-host" id="xfer-compare-host" hidden></div>
+          </div>
+        </div>
+
+        <!-- USB 监听：原始传输表铺满中间，右侧只放设备管理器 -->
+        <div class="workpane usbpane" data-work="usb" hidden>
+          <div class="trow">
+            <span class="lb">监听</span>
+            <div class="seg" id="mon-mode">
+              <label><input type="radio" name="mon-mode" value="local" checked /> 本机</label>
+              <label><input type="radio" name="mon-mode" value="net" /> 网络</label>
+            </div>
+            <span class="grow"></span>
+            <label class="chk" title="显示/保存完整 HEX/ASCII（关闭时每行最多 128 字节；大包会让表格变长）"><input type="checkbox" id="usb-full-data" /> 完整数据</label>
+            <label class="chk"><input type="checkbox" id="usb-autoscroll" checked /> 自动滚动</label>
+            <button id="usb-trace-clear" class="btn small">清空</button>
+            <button id="usb-trace-save" class="btn small">保存…</button>
+          </div>
+          <div class="trow" id="usb-local-bar">
+            <select id="usb-cap-target" class="tight" title="只抓这个设备节点（USB 地址来自 Hub 端口信息）"></select>
+            <button id="usb-cap-start" class="btn small primary">开始抓包</button>
+            <button id="usb-cap-stop" class="btn small">停止抓包</button>
+            <span id="usb-cap-state" class="lb">未抓包</span>
+            <button id="usb-cap-action" class="btn tiny" hidden></button>
+            <label class="chk" title="只看控制传输：设备枚举和 RNDIS 握手都在这里"><input type="checkbox" id="usb-ctl-only" /> 只看控制传输</label>
+          </div>
+          <div class="trow" id="net-bar" hidden>
+            <select id="net-iface" class="tight" title="tshark 列的网卡"></select>
+            <button id="net-start" class="btn small primary">开始抓包</button>
+            <button id="net-stop" class="btn small">停止抓包</button>
+            <span id="net-state" class="lb">未抓包</span>
+            <button id="net-action" class="btn tiny" hidden></button>
+            <span id="net-hint" class="lb"></span>
+          </div>
+          <div id="usb-trace" class="usbtrace grow"></div>
+          <div id="net-trace" class="usbtrace grow" hidden></div>
+        </div>
+
+        <!-- 环境配置：驱动 / 工具链 一键检测与安装 -->
+        <div class="workpane envpane" data-work="env" hidden>
+          <div class="trow envpane-head">
+            <span class="lb" data-en="Required">开机必需</span>
+            <span class="lb" data-en="Firmware runtime analyzer: Python 3.13 + angr bundled with KDock; no system Python, uv or Graphviz required">固件运行结构分析器：随 KDock 分发的 Python 3.13 + angr；不需要系统 Python / uv / Graphviz</span>
+            <span class="grow"></span>
+              <span id="env-rt-state" class="rtbadge off" data-en="Checking…">检测中…</span>
+            <button id="env-rt-prepare" class="btn small primary" data-en="Prepare / update analyzer">准备 / 更新分析器</button>
+            <button id="env-rt-open" class="btn small" title="打开分析器所在目录">定位</button>
+          </div>
+          <div class="trow envtoolbar">
+            <span class="lb">环境配置</span>
+            <span id="env-sum" class="lb"></span>
+            <span class="grow"></span>
+            <input id="env-search" class="dirinput envsearch" type="search" autocomplete="off" placeholder="搜索组件、驱动、功能…" />
+            <label class="chk" title="扫描 PATH、注册表、pnputil 驱动列表及常见目录"><input type="checkbox" id="env-only-missing" /> 只看缺失</label>
+            <button id="env-scan" class="btn small primary" title="重新检测驱动与工具链并刷新列表">刷新同步</button>
+          </div>
+          <div class="trow envfilters">
+            <span class="lb">类别</span>
+            <div class="seg" id="env-kinds"></div>
+            <span class="grow"></span>
+            <span id="env-hint-line" class="lb"></span>
+          </div>
+          <div id="env-grid" class="envgrid grow"></div>
+        </div>
+
+        <!-- Agent：对话 + 工具调用 -->
+        <div class="workpane" data-work="agent" hidden>
+          <div class="trow">
+            <span id="ag-title" class="agtitle">和 KDock 一起工作</span>
+            <span id="ag-turns" class="agturn"></span>
+            <span id="ag-state" class="agst" title="空闲"><span class="led"></span><span class="spin"></span></span>
+            <span class="grow"></span>
+            <button id="ag-stop-all" class="btn small" hidden title="停止当前会话创建的全部子任务">⏹ 子任务</button>
+            <button id="ag-stop" class="btn small" hidden>⏹ 停止</button>
+            <div class="aghistwrap">
+              <button id="ag-more" class="btn small" title="更多">⋮</button>
+              <div id="ag-more-pop" class="agpop agmorepop" hidden>
+                <div class="agentlist">
+                  <div class="row info" id="ag-m-ws"><span class="nm">工作区：<b id="ag-m-wsname"></b></span></div>
+                  <div class="row" id="ag-m-goal"><span class="nm">设定长期目标</span></div>
+                  <div class="row" id="ag-m-compact"><span class="nm">压缩上下文</span></div>
+                  <div class="row" id="ag-m-rename"><span class="nm">重命名对话</span></div>
+                  <div class="row danger" id="ag-m-del"><span class="nm">删除这个对话</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="framebox grow agentbox" id="ag-box">
+            <div id="ag-chat" class="agentchat">
+              <div class="agwelcome">
+                <div class="agwelcome-title">和 KDock 一起工作</div>
+                <div class="agwelcome-sub">把目标说出来，KDock 会和你一起推进。</div>
+              </div>
+            </div>
+            <div id="ag-rail" class="agrail" title="用户消息：悬停预览，点击跳转"></div>
+          </div>
+          <div class="vsplit" id="ag-chat-grip" title="拖动调整对话区高度（双击复位）"></div>
+          <div class="inpane">
+            <div class="trow agcomposer-meta">
+              <span class="lb agcomposer-title">给 Agent</span>
+              <span class="grow"></span>
+              <span id="ag-usage" class="lb" title="上一轮的 token 用量"></span>
+            </div>
+            <div id="ag-goal-card" class="aggoalcard" hidden>
+              <div class="aggoalhead">
+                <span class="aggoallabel">目标</span>
+                <span id="ag-goal-count" class="aggoalcount"></span>
+                <span class="grow"></span>
+                <button id="ag-goal-save" class="btn small">保存</button>
+                <button id="ag-goal-run" class="btn small primary">执行</button>
+                <button id="ag-goal-expand" class="btn small" title="展开或收起目标编辑器">展开</button>
+                <button id="ag-goal-clear" class="btn small danger">清除</button>
+              </div>
+              <textarea id="ag-goal-text" rows="2" placeholder="写下希望 Agent 持续完成的目标"></textarea>
+            </div>
+            <div id="ag-pending" class="agpending" hidden></div>
+            <div class="aginputwrap">
+              <textarea id="ag-input" rows="3" placeholder="说明目标、现象或贴一段日志；Enter 发送，Shift+Enter 换行"></textarea>
+              <div id="ag-cmd-hint" class="agcmdpop" role="listbox" hidden></div>
+            </div>
+            <div class="trow agcomposer">
+              <button id="ag-attach" class="btn small agattach" title="附上本机文件：复制进会话工作区，agent 就能读它">📎 文件</button>
+              <label id="ag-perm-wrap" class="agctl">
+                <select id="ag-perm" class="tight" title="agent 的权限：只读 / 危险动作先问 / 全自动">
+                  <option value="read">只读</option>
+                  <option value="ask" selected>需要批准</option>
+                  <option value="auto">自动</option>
+                </select>
+              </label>
+              <label id="ag-sandbox-wrap" class="agctl">
+                <select id="ag-sandbox" class="tight" title="命令执行边界：工作区 AppContainer 默认断网；完全访问只用于明确需要整机访问的工具">
+                  <option value="workspace">工作区</option>
+                  <option value="workspace-net">工作区+网络</option>
+                  <option value="trusted">完全访问</option>
+                </select>
+              </label>
+              <span class="grow"></span>
+              <label class="agctl" id="ag-reasoning-wrap" hidden>
+                <select id="ag-reasoning" title="本会话的思考强度"></select>
+              </label>
+              <label class="agctl agctl-model">
+                <select id="ag-quick-model" class="tight" title="这轮用哪个模型（参数去设置里改）"></select>
+              </label>
+              <button id="ag-send" class="btn primary">发送</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 文件：大列表当操作区 -->
+        <div class="workpane filespane" data-work="files" hidden>
+          <div class="trow"><span class="lb">设备文件</span><span class="grow"></span>
+            <label class="chk" title="列表左边显示行号（跟传输页的「序号」是同一个开关）"><input type="checkbox" id="fl-no" /> 序号</label>
+            <span id="fl-state" class="dot"></span></div>
+          <div class="trow filespathbar">
+            <button id="fl-up" class="btn small" title="返回上级目录">上级</button>
+            <input id="fl-dir" class="dirinput grow" value="/" placeholder="/" aria-label="设备路径" />
+            <button id="fl-list" class="btn small primary">列出目录</button>
+            <button id="fl-mkdir" class="btn small" title="在设备/服务器上新建目录">新建目录</button>
+            <button id="fl-del" class="btn small danger" title="删掉列表里选中的那一个（目录也能删，非空目录会被拒绝）">删除选中</button>
+            <button id="fl-reconnect" class="btn small primary" data-en="Reconnect" hidden>重新连接</button>
+          </div>
+          <select id="fl-items" size="18" class="list biglist"><option value="">未连接</option></select>
+        </div>
+
+        <!-- 图表：由 src/live-chart.js 懒加载挂载 -->
+        <div class="workpane ch-workpane" data-work="chart" hidden>
+          <div id="chart-box" class="chartbox"></div>
+        </div>
+
+        <!-- 批量文本：多行处理 + 逐行发到串口 -->
+        <div class="workpane" data-work="batch" hidden>
+          <div class="trow batchhero">
+            <div>
+              <span class="batcheyebrow">LINE PIPELINE</span>
+              <b>批量文本</b>
+              <span class="batchsub" data-en="Input → live processing → results / line-by-line send">输入 → 实时处理 → 结果 / 逐行发送</span>
+            </div>
+            <span class="grow"></span>
+            <span id="bt-count" class="batchcount"></span>
+            <button id="bt-diff-open" class="btn small" title="跟 IDE 一样把左右两份文本并排比对（F7 / Shift+F7 跳差异，Esc 退出）">比对</button>
+          </div>
+          <!-- 左右两个编辑器都带"行号栏 + 底部状态栏"（跟 IDE、跟参考站一样） -->
+          <div class="btgrid grow">
+            <div class="btcol" id="bt-in-col">
+              <div class="cardtitle"><span class="btbadge input">输入</span><span class="btcoltitle" data-en="Input (one per line)">输入（一行一条）</span><span class="grow"></span>
+                <span class="btcolacts">
+                  <button id="bt-import" class="btn small" title="从文件读进来；也可以把文件直接拖到下面这个框上">导入…</button>
+                  <button id="bt-sample" class="btn small">示例</button>
+                  <button id="bt-clear" class="btn small danger">清空</button>
+                </span>
+              </div>
+              <div class="bted">
+                <div class="btln" id="bt-in-ln" aria-hidden="true"></div>
+                <textarea id="bt-in" class="btarea" spellcheck="false" placeholder="PA0=1&#10;PA1=0&#10;PA2=1"></textarea>
+                <div class="btstatus" id="bt-in-status"></div>
+              </div>
+            </div>
+            <div class="btarrow"><span>→</span></div>
+            <div class="btcol">
+              <div class="cardtitle"><span class="btbadge output">结果</span><span class="btcoltitle" data-en="Processing result">处理结果</span><span class="grow"></span>
+                <span class="btcolacts">
+                  <button id="bt-copy" class="btn small">复制</button>
+                  <button id="bt-download" class="btn small">另存为</button>
+                </span>
+              </div>
+              <div class="bted">
+                <div class="btln" id="bt-out-ln" aria-hidden="true"></div>
+                <textarea id="bt-out" class="btarea" readonly></textarea>
+                <div class="btstatus" id="bt-out-status"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 文本比对（并排 diff 的用法）：左边=输入、右边=结果，并排 + 高亮 + 跳差异 -->
+          <div id="bt-diff" class="btdiff" hidden>
+            <div class="btdiffbar">
+              <span class="lb">比对</span>
+              <span class="lb">输入</span>
+              <span class="lb">↔</span>
+              <div class="dcchips" id="bt-diff-right" data-val="out"></div>
+              <button id="bt-diff-follow" class="btn small" hidden title="右边改过之后就不再跟着输入走了，点这个恢复跟随">跟随输入</button>
+              <span id="bt-diff-stat" class="lb"></span>
+              <span class="grow"></span>
+              <label class="chk"><input type="checkbox" id="bt-diff-icase" /> 忽略大小写</label>
+              <label class="chk"><input type="checkbox" id="bt-diff-iws" /> 忽略首尾空白</label>
+              <button id="bt-diff-prev" class="btn small" title="上一处（Shift+F7）">↑ 上一处</button>
+              <button id="bt-diff-next" class="btn small" title="下一处（F7）">↓ 下一处</button>
+              <button id="bt-diff-close" class="btn small primary" title="退出比对（Esc）">返回编辑</button>
+            </div>
+            <div id="bt-diff-body" class="btdiffbody"></div>
+          </div>
+          <div class="trow btsendbar">
+            <div class="btsendtitle"><b data-en="Send queue">发送队列</b><span data-en="Send lines to the current main link">逐行发到当前主连接</span></div>
+            <button id="bt-send" class="btn small primary" title="按下面的间隔，一行一行发到串口">逐行发送</button>
+            <label class="chk"><input type="checkbox" id="bt-with-end" checked /> 每行带走当前行尾</label>
+            <label class="chk">间隔 <input type="number" id="bt-gap" class="num" min="0" max="60000" value="200" /> ms</label>
+            <span class="grow"></span>
+            <span id="bt-state" class="btstate"></span>
+          </div>
+        </div>
+
+        <!-- 计算器：上部 1/3 只显示（小字算式 + 大字结果），下部 2/3 = 控制行 + 左键盘 / 右 32 位控制板 -->
+        <div class="workpane calcpane" data-work="calc" hidden>
+          <div class="calcview" id="calc-view">
+            <!-- 上：只显示。历史计算过程（上一步一行小字）+ 这一步的算式 + = 结果；结果那行可以直接键盘输入 -->
+            <div class="calclog" id="calc-log"></div>
+            <div class="calcmain">
+              <div class="calcexprline" id="calc-expr-line"></div>
+              <div class="calcbigline">
+                <span class="calceq">=</span>
+                <span class="calcbase" id="calc-base">DEC</span>
+                <input id="calc-out" class="calcout" spellcheck="false" autocomplete="off" />
+              </div>
+            </div>
+            <div class="calcsubline"><span id="calc-sub" class="lb"></span></div>
+          </div>
+          <div class="vsplit" id="calc-split" title="拖动调整上下比例（双击回到 1/3）"></div>
+
+          <div class="calcops">
+            <!-- 表达式控件挪到下面来了：上面那块只负责"显示过程" -->
+            <div class="calcexprctl">
+              <span class="lb">算式</span>
+              <input id="calc-expr" class="calcexprin" spellcheck="false"
+                placeholder="0x1F &amp; (0x0F &lt;&lt; 2)   ·   1.5e3 * 2   ·   (1&lt;&lt;16)-1   ·   ~0 &amp; 0xFF" />
+              <button class="btn small narrow-only" id="calc-show-history" aria-expanded="false" aria-controls="calc-history-pane">历史</button>
+              <button id="calc-go" class="btn primary" title="算一次（回车同效）">=</button>
+            </div>
+            <div class="calcbody">
+              <div class="calcpadcard">
+                <div id="calc-pad" class="calcgrid"></div>
+              </div>
+              <div class="calcprog">
+                <div class="trow calcprogtop">
+                  <span class="lb" id="calc-width-tag" title="位宽按你敲进去的数位自动定：如 0036 = 4 位十进制 → 16 位"></span>
+                  <span class="grow"></span>
+                  <span class="lb" id="calc-fold-tag"></span>
+                </div>
+                <div class="trow calcproghint"><span id="calc-pad-hint" class="lb"></span></div>
+                <div id="calc-bits" class="bitboard"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 数据计算：文件校验 / 浮点 / 进制 / AES / RSA —— 每块都是"标题 + 可折叠主体"，
+             这样一屏能把标题全列出来，点哪块才展开哪块（展开状态记在 localStorage 里） -->
+        <div class="workpane" data-work="datacalc" hidden>
+          <div class="trow dctools">
+            <span class="lb">数据计算</span>
+            <span class="grow"></span>
+            <button id="dc-expand-all" class="btn small">全部展开</button>
+            <button id="dc-collapse-all" class="btn small">全部折叠</button>
+          </div>
+
+          <!-- ① 文件校验 / 哈希：算法可选、结果可核对、可送进计算器 -->
+          <details class="calccard dcsection" data-dcsec="hash">
+            <summary class="dcsum">
+              <span class="dcttl">文件校验 / 哈希</span>
+              <span class="grow"></span>
+              <span class="dchint">CRC16 / CRC32 / MD5 / SHA-1 / SHA-256</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">文件</label>
+                <div class="dcctl">
+                  <input id="calc-file-path" class="dirinput grow mono" spellcheck="false"
+                    placeholder="文件路径（直接粘也行，或者点右边「选文件…」）" />
+                  <button id="calc-file-pick" class="btn small">选文件…</button>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">范围</label>
+                <div class="dcctl">
+                  <span class="lb">偏移</span><input type="number" id="calc-file-off" class="num" value="0" min="0" />
+                  <span class="lb">长度</span><input type="number" id="calc-file-len" class="num" value="0" min="0" />
+                  <span class="hint">长度 0 = 算到文件末尾</span>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">算法</label>
+                <div class="dcctl"><div class="dcchips" id="dc-algs"></div></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb"></label>
+                <div class="dcctl">
+                  <button id="calc-file-go" class="btn small primary">计算</button>
+                  <label class="chk"><input type="checkbox" id="calc-file-into" /> 选中的结果填进计算器</label>
+                  <span class="grow"></span>
+                  <span id="calc-file-hint" class="lb"></span>
+                </div>
+              </div>
+              <div id="calc-file-out" class="aginfo"></div>
+              <div class="dcrow">
+                <label class="dclb">核对</label>
+                <div class="dcctl">
+                  <input id="dc-verify" class="dirinput grow" placeholder="粘一个期望值，我告诉你它跟哪一项对得上（不分大小写、空格无所谓）" />
+                  <button id="dc-verify-go" class="btn small">核对</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- ② JSON 整理 -->
+          <details class="calccard dcsection" data-dcsec="json">
+            <summary class="dcsum">
+              <span class="dcttl">JSON 整理</span>
+              <span class="grow"></span>
+              <span class="dchint">格式化 / 压缩 / 校验 / 排序键 / 转义</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">缩进</label>
+                <div class="dcctl"><div class="dcchips" id="dc-json-indent" data-val="2"></div></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">输入</label>
+                <div class="dcctl">
+                  <textarea id="dc-json-in" class="dcpem grow" spellcheck="false"
+                    placeholder='{"b":1,"a":[1,2,{"c":true}]}  或  \"{\\\"a\\\":1}\"（转义过的也行）'></textarea>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb"></label>
+                <div class="dcctl">
+                  <button id="dc-json-fmt" class="btn small primary">格式化</button>
+                  <button id="dc-json-min" class="btn small">压缩</button>
+                  <button id="dc-json-check" class="btn small">只校验</button>
+                  <label class="chk"><input type="checkbox" id="dc-json-sort" /> 键排序</label>
+                  <span class="grow"></span>
+                  <button id="dc-json-un" class="btn small" title="把 \n 之类的转义还原成真内容">反转义</button>
+                  <button id="dc-json-esc" class="btn small" title="转成一行一字符串（便于塞进代码 / 配置）">转义</button>
+                  <span id="dc-json-hint" class="lb"></span>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">结果</label>
+                <div class="dcctl">
+                  <textarea id="dc-json-out" class="dcpem grow" spellcheck="false" readonly></textarea>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb"></label>
+                <div class="dcctl">
+                  <button id="dc-json-copy" class="btn small">复制结果</button>
+                  <button id="dc-json-toin" class="btn small">结果搬回输入</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- ③ 浮点 ↔ 数值（照翻译页面那种"左右两个框互转"，不做模式选择） -->
+          <details class="calccard dcsection" data-dcsec="float">
+            <summary class="dcsum">
+              <span class="dcttl">浮点 ↔ 数值</span>
+              <span class="grow"></span>
+              <span class="dchint">左右随便在哪边输入，另一边实时跟着变</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">宽度</label>
+                <div class="dcctl"><div class="dcchips" id="fl-width" data-val="32"></div></div>
+              </div>
+              <div class="dcpair">
+                <div class="dcpane">
+                  <div class="dcpane-head"><span>浮点（十进制）</span><button class="btn tiny dccopy" data-copy="fl-float">复制</button></div>
+                  <input id="fl-float" class="dirinput mono" spellcheck="false" placeholder="3.14 · -0.5 · 1e-3 · nan" />
+                </div>
+                <div class="dcarrow">⇄</div>
+                <div class="dcpane">
+                  <div class="dcpane-head"><span>位（HEX）</span><button class="btn tiny dccopy" data-copy="fl-bits">复制</button></div>
+                  <input id="fl-bits" class="dirinput mono" spellcheck="false" placeholder="0x4048F5C3" />
+                </div>
+              </div>
+              <div class="dcpair">
+                <div class="dcpane">
+                  <div class="dcpane-head"><span>BIN</span><button class="btn tiny dccopy" data-copy="fl-bin">复制</button></div>
+                  <input id="fl-bin" class="dirinput mono" spellcheck="false" readonly />
+                </div>
+                <div class="dcarrow"></div>
+                <div class="dcpane">
+                  <div class="dcpane-head"><span>明细</span></div>
+                  <div id="fl-out" class="aginfo dcinfo"></div>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb"></label>
+                <div class="dcctl">
+                  <button id="fl-use-calc" class="btn small" title="把计算器当前的值拿过来">用计算器当前值</button>
+                  <span class="hint">位侧支持 0x / 0b / 十进制整数；宽度 32/64 会同时给出两种精度</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- ④ 进制 / 字节序 -->
+          <details class="calccard dcsection" data-dcsec="radix">
+            <summary class="dcsum">
+              <span class="dcttl">进制 / 字节序</span>
+              <span class="grow"></span>
+              <span class="dchint">任意进制互转、有符号/无符号、大小端翻转</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">数值</label>
+                <div class="dcctl">
+                  <input id="dc-num" class="dirinput grow mono" placeholder="0x1F · 0b1010 · 0o17 · 1234 · 1,234" />
+                  <div class="dcchips" id="dc-bits" data-val="32"></div>
+                  <button id="dc-go" class="btn small primary">换算</button>
+                </div>
+              </div>
+              <div id="dc-out" class="aginfo dcinfo"></div>
+            </div>
+          </details>
+
+          <!-- ⑤ AES 加解密 -->
+          <details class="calccard dcsection" data-dcsec="aes">
+            <summary class="dcsum">
+              <span class="dcttl">AES 加解密</span>
+              <span class="grow"></span>
+              <span class="dchint">CBC / CTR / GCM · 128 / 192 / 256 · 本地 WebCrypto</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">模式</label>
+                <div class="dcctl">
+                  <div class="dcchips" id="aes-mode" data-val="GCM"></div>
+                  <div class="dcchips" id="aes-bits" data-val="256"></div>
+                  <span class="grow"></span>
+                  <span id="aes-ivhint" class="hint"></span>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">密钥</label>
+                <div class="dcctl">
+                  <input id="aes-key" class="dirinput grow mono" placeholder="HEX 或 Base64（长度跟位数对上）" />
+                  <button id="aes-key-gen" class="btn small">随机</button>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">IV</label>
+                <div class="dcctl">
+                  <input id="aes-iv" class="dirinput grow mono" placeholder="CBC 16 字节 / CTR 16 字节 / GCM 12 字节（HEX 或 Base64）" />
+                  <button id="aes-iv-gen" class="btn small">随机</button>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">输入</label>
+                <div class="dcctl">
+                  <textarea id="aes-in" class="dcpem grow" spellcheck="false" placeholder="要加密的明文；解密时粘密文（按下面选的格式解析）"></textarea>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">格式</label>
+                <div class="dcctl">
+                  <span class="lb">输入</span><div class="dcchips" id="aes-infmt" data-val="auto"></div>
+                  <span class="lb">输出</span><div class="dcchips" id="aes-outfmt" data-val="both"></div>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb"></label>
+                <div class="dcctl">
+                  <button id="aes-enc" class="btn small primary">加密</button>
+                  <button id="aes-dec" class="btn small">解密</button>
+                  <span class="grow"></span>
+                  <span id="aes-hint" class="lb"></span>
+                </div>
+              </div>
+              <div id="aes-out" class="aginfo dcinfo"></div>
+            </div>
+          </details>
+
+          <!-- ⑥ 哈希 / HMAC -->
+          <details class="calccard dcsection" data-dcsec="hmac">
+            <summary class="dcsum">
+              <span class="dcttl">文本哈希 / HMAC</span>
+              <span class="grow"></span>
+              <span class="dchint">SHA-1 / SHA-256 / SHA-384 / SHA-512 / HMAC-SHA256</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">文本</label>
+                <div class="dcctl"><textarea id="hm-in" class="dcpem" rows="3" spellcheck="false" placeholder="要算哈希的文本（UTF-8）"></textarea></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">HMAC 密钥</label>
+                <div class="dcctl">
+                  <input id="hm-key" class="dirinput grow" placeholder="留空就只算普通哈希（填了会多算一行 HMAC-SHA256）" />
+                  <button id="hm-go" class="btn small primary">计算</button>
+                </div>
+              </div>
+              <div id="hm-out" class="aginfo dcinfo"></div>
+            </div>
+          </details>
+
+          <!-- ⑦ RSA -->
+          <details class="calccard dcsection" data-dcsec="rsa">
+            <summary class="dcsum">
+              <span class="dcttl">RSA</span>
+              <span class="grow"></span>
+              <span class="dchint">OAEP-SHA256 加解密 · PKCS#1-SHA256 签名验签 · 可生成密钥对</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">密钥</label>
+                <div class="dcctl">
+                  <input id="rsa-key-file" class="dirinput grow" placeholder="PEM/DER 文件路径，或直接粘在下面" />
+                  <button id="rsa-key-pick" class="btn small">选文件…</button>
+                  <button id="rsa-key-clear" class="btn small">清空</button>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb"></label>
+                <div class="dcctl">
+                  <textarea id="rsa-key" class="dcpem" spellcheck="false" placeholder="-----BEGIN PUBLIC KEY-----&#10;…&#10;-----END PUBLIC KEY-----"></textarea>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">生成</label>
+                <div class="dcctl">
+                  <div class="dcchips" id="rsa-genbits" data-val="2048"></div>
+                  <button id="rsa-gen" class="btn small">生成密钥对</button>
+                  <span class="hint">生成的私钥只在你本机内存/框里，自己存好</span>
+                  <span class="grow"></span>
+                  <span id="rsa-keyinfo" class="lb"></span>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">输入</label>
+                <div class="dcctl">
+                  <textarea id="rsa-in" class="dcpem" rows="2" spellcheck="false" placeholder="加密：明文；解密：base64 密文；签名：待签文本；验签：base64 签名"></textarea>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">验签原文</label>
+                <div class="dcctl"><input id="rsa-msg" class="dirinput grow" placeholder="只验签时填" /></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb"></label>
+                <div class="dcctl">
+                  <button id="rsa-enc" class="btn small primary">公钥加密</button>
+                  <button id="rsa-dec" class="btn small">私钥解密</button>
+                  <button id="rsa-sign" class="btn small">私钥签名</button>
+                  <button id="rsa-verify" class="btn small">公钥验签</button>
+                  <span class="grow"></span>
+                  <span id="rsa-hint" class="lb"></span>
+                </div>
+              </div>
+              <div id="rsa-out" class="aginfo dcinfo"></div>
+            </div>
+          </details>
+
+          <!-- ⑧ 视频带宽计算：时序（CVT / CVT-RB / CVT-RBv2 / DMT / CTA-861）→ 四个带宽数 → 逐接口版本判定 -->
+          <details class="calccard dcsection" data-dcsec="vbandwidth">
+            <summary class="dcsum">
+              <span class="dcttl">视频带宽计算</span>
+              <span class="grow"></span>
+              <span class="dchint">分辨率 · 刷新率 · 色深 · 色度 → 峰值 / Line / Active / DSC + 各接口能不能扛</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">画面</label>
+                <div class="dcctl">
+                  <input id="vb-w" class="num" type="number" value="3840" min="1" />
+                  <span class="lb">×</span>
+                  <input id="vb-h" class="num" type="number" value="2160" min="1" />
+                  <span class="lb">@</span>
+                  <input id="vb-r" class="num" type="number" value="144" step="0.01" min="1" />
+                  <span class="lb">Hz</span>
+                  <span class="grow"></span>
+                  <span class="hint">CVT 系会把宽度向下取整到 8 的倍数（1366 → 1360）</span>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">色深</label>
+                <div class="dcctl"><div class="dcchips" id="vb-depth" data-val="8"></div></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">色度</label>
+                <div class="dcctl"><div class="dcchips" id="vb-format" data-val="rgb444"></div></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">时序</label>
+                <div class="dcctl"><div class="dcchips" id="vb-timing" data-val="cvt_rb2"></div></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">常用规格</label>
+                <div class="dcctl"><div class="dcchips" id="vb-preset"></div><span class="hint">点一下填进上面</span></div>
+              </div>
+              <div id="vb-out" class="aginfo dcinfo"></div>
+              <div id="vb-ifaces" class="vblist"></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- 共享内部浏览器：一块 WebView2，Agent 浏览器和本页同步。 -->
+        <div class="workpane kbpane" data-work="kb" hidden>
+          <div id="kb-tabs" class="kbtabs">
+            <button type="button" class="kbtabnew" title="新页面">＋</button>
+            <div class="kbtab active">
+              <span class="kbtabicon"><svg aria-hidden="true"><use href="#ni-globe"></use></svg></span>
+              <span class="kbtabtitle" data-en="New page">新页面</span>
+              <button type="button" class="kbtabclose" title="关闭页面">×</button>
+            </div>
+          </div>
+          <div class="trow kbtoolbar">
+            <button id="kb-back" class="kbicon" title="后退"><svg aria-hidden="true"><use href="#ni-arrow-left"></use></svg></button>
+            <button id="kb-location" class="kblocation" type="button" title="点击输入网址">
+              <span id="kb-location-icon" class="kblocationicon"><svg aria-hidden="true"><use href="#ni-globe"></use></svg></span>
+              <span id="kb-location-text" class="kblocationtext" data-en="Opened by the Agent, or click to enter an address">由 Agent 打开页面，或点击输入地址</span>
+            </button>
+            <div id="kb-address-editor" class="kbaddresseditor" hidden>
+              <input id="kb-url" autocomplete="off" spellcheck="false" placeholder="example.com" />
+              <button id="kb-open" class="kbgo" type="button">打开</button>
+            </div>
+            <span id="kb-state" class="lb kbstateslot"></span>
+            <button id="kb-external" class="kbicon" title="用系统浏览器打开"><svg aria-hidden="true"><use href="#ni-external"></use></svg></button>
+          </div>
+          <div id="kb-progress" class="kbprogress" aria-hidden="true"></div>
+          <div id="kb-host" class="kbhost grow">
+            <div class="placeholder kbempty" id="kb-empty">
+              <div class="kbemptyicon"><svg aria-hidden="true"><use href="#ni-globe"></use></svg></div>
+              <div class="kbemptytitle" data-en="Waiting for the Agent to open a page">等待 Agent 打开页面</div>
+              <div class="kbemptysub" data-en="Pages opened by the Agent appear here. Enter a URL only when you need manual navigation.">Agent 打开的页面会显示在这里；需要手动访问时再输入网址</div>
+              <button type="button" class="btn small kbmanual" data-en="Enter URL">输入网址</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中控：节点画布（Dify 那种编排） -->
+        <div class="workpane" data-work="seq" hidden>
+          <div class="trow seq-topbar">
+            <details class="more" data-popover>
+              <summary class="btn small">＋ 加节点</summary>
+              <div class="morebox panelbox seqpop">
+                <button class="btn small" data-add="step">步骤</button>
+                <button class="btn small" data-add="delay">延时</button>
+                <button class="btn small" data-add="branch">条件</button>
+                <button class="btn small" data-add="end">结束</button>
+                <button class="btn small" data-add="fail">失败结束</button>
+              </div>
+            </details>
+            <details class="more" data-popover>
+              <summary class="btn small">画布</summary>
+              <div class="morebox panelbox seqpop">
+                <button id="sq-example" class="btn small" title="载入 ping + TCP + 串口 的示例编排">示例</button>
+                <button id="sq-tidy" class="btn small" title="按流程分层自动排版（线就不乱了）">⌗ 整理</button>
+                <button id="sq-fit" class="btn small" title="缩放到合适大小">⤢ 适应</button>
+              </div>
+            </details>
+            <span class="grow"></span>
+            <span id="sq-state" class="dot seq-state">空闲</span>
+            <button id="sq-run" class="btn small primary">▶ 运行</button>
+            <button id="sq-stop" class="btn small">⏹ 停止</button>
+          </div>
+          <div class="framebox grow">
+            <div id="sq-canvas" class="seqcanvas" tabindex="0">
+              <svg id="sq-edges" class="seqedges"><g id="sq-edges-g"></g></svg>
+              <div id="sq-nodes" class="seqnodes"></div>
+              <div class="seqhint lb" title="每个「步骤」绑一个连接（主连接#N / 中控连接 / 临时串口 / 临时 TCP·UDP / 本机命令），发完可勾「等待数据」；拖底部圆点连线，滚轮缩放，Delete 删除选中项">每个「步骤」绑一个连接（主连接#N / 中控连接 / 临时串口 / 临时 TCP·UDP / 本机命令），发完可勾「等待数据」；拖底部圆点连线，滚轮缩放，Delete 删除选中项</div>
+            </div>
+          </div>
+          <div class="vsplit" id="sq-log-grip" title="拖动调整日志高度"></div>
+          <div class="framebox logbox" id="sq-logbox">
+            <div class="trow logbar">
+              <span class="lb">运行日志</span>
+              <span class="grow"></span>
+              <button id="sq-clear-log" class="btn small">清空日志</button>
+            </div>
+            <div id="sq-log" class="seqlog scrollable lognum"></div>
+          </div>
+        </div>
+
+        <!-- 运行结构：main 调用树 / 中断外挂 / 库函数折叠 / 自动分层布局 -->
+        <div class="workpane rtwork" data-work="runtime" hidden>
+          <div class="trow">
+            <span class="lb" data-en="Firmware">固件</span>
+            <button id="rt-file" class="btn small primary" data-en="Select ELF / BIN…"><svg class="btn-ico" aria-hidden="true"><use href="#ni-file-binary"></use></svg>选择 ELF / BIN…</button>
+            <span id="rt-file-name" class="lb rtfile" data-en="No firmware selected">还没有选择固件</span>
+            <span class="grow"></span>
+            <div class="rtsearchbox">
+              <svg class="rtsearchico" aria-hidden="true"><use href="#ni-search"></use></svg>
+              <input id="rt-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="搜索函数名 / 地址" />
+              <button id="rt-search-btn" class="btn small" title="按函数名或地址查找" data-en="Find">查找</button>
+              <div id="rt-search-results" class="rtsearchresults" hidden></div>
+            </div>
+            <button id="rt-tidy" class="btn small" title="按调用深度自动分层，重新排版" data-en="Tidy"><svg class="btn-ico" aria-hidden="true"><use href="#ni-layers"></use></svg>整理</button>
+            <button id="rt-fit" class="btn small" title="缩放到合适大小" data-en="Fit"><svg class="btn-ico" aria-hidden="true"><use href="#ni-fit"></use></svg>适应</button>
+            <button id="rt-expand" class="btn small" title="展开所有折叠分支" data-en="Expand all"><svg class="btn-ico" aria-hidden="true"><use href="#ni-plus"></use></svg>展开全部</button>
+            <button id="rt-collapse" class="btn small" title="折叠选中分支；未选中时折叠所有有下游的分支" data-en="Collapse branches"><svg class="btn-ico" aria-hidden="true"><use href="#ni-minus"></use></svg>收起分支</button>
+            <span id="rt-state" class="dot" data-en="Not analyzed">未分析</span>
+          </div>
+          <div class="trow rtfilter">
+            <span class="lb">范围</span>
+            <select id="rt-scope" class="tight" title="全固件包含所有被识别函数；main 运行链只显示入口可达与中断可达函数；函数调用链路只显示以选中函数为根的上下游链路">
+              <option value="all">全固件函数</option>
+              <option value="runtime">main 运行链</option>
+              <option value="chain">函数调用链路</option>
+            </select>
+            <span id="rt-chain-tools" class="rtchain-tools" hidden>
+              <span class="lb">方向</span>
+              <select id="rt-chain-dir" class="tight" title="链路方向：向下看它调用了谁，向上看谁调用了它">
+                <option value="down">向下调用</option>
+                <option value="up">向上调用者</option>
+                <option value="both">双向</option>
+              </select>
+              <span class="lb">深度</span>
+              <select id="rt-chain-depth" class="tight" title="从根函数向外展开的层数">
+                <option value="1">1 层</option>
+                <option value="2" selected>2 层</option>
+                <option value="3">3 层</option>
+                <option value="5">5 层</option>
+                <option value="8">8 层</option>
+                <option value="-1">全部</option>
+              </select>
+              <button id="rt-chain-pick" class="btn small" title="用当前选中的全部函数作为链路根；Ctrl / Shift 点击可多选"><svg class="btn-ico" aria-hidden="true"><use href="#ni-flow"></use></svg>拉选中链路</button>
+              <button id="rt-chain-back" class="btn small" title="回到全固件图；直接使用本地缓存，不重新分析"><svg class="btn-ico" aria-hidden="true"><use href="#ni-arrow-left"></use></svg>返回全固件</button>
+            </span>
+            <details class="more" data-popover>
+              <summary class="btn small">筛选</summary>
+              <div class="morebox panelbox rtfilterpop">
+                <label class="chk" title="递归展开 main 可达调用"><input type="checkbox" id="rt-show-interrupts" /> <span data-en="Interrupts">中断</span></label>
+                <label class="chk" title="先显示 main 入口和组件入口，点击节点逐步展开"><input type="checkbox" id="rt-skeleton" checked /> 入口骨架</label>
+                <label class="chk" title="链路中隐藏 HAL / CMSIS / C 库等系统函数，优先显示应用逻辑"><input type="checkbox" id="rt-app-only" checked /> <span data-en="Application logic">应用逻辑</span></label>
+                <label class="chk" title="勾选后收起库函数下游分支；取消勾选立即展开"><input type="checkbox" id="rt-hide-lib" checked /> <span data-en="Collapse libraries">折叠库函数</span></label>
+                <label class="chk"><input type="checkbox" id="rt-show-addr" checked /> 地址</label>
+              </div>
+            </details>
+            <span class="grow"></span>
+            <span id="rt-stat" class="lb"></span>
+          </div>
+          <div class="framebox grow">
+            <div id="rt-canvas" class="seqcanvas rtcanvas" tabindex="0">
+              <svg id="rt-edges" class="seqedges"><g id="rt-edges-g"></g></svg>
+              <div id="rt-nodes" class="seqnodes"></div>
+              <div id="rt-empty" class="rtempty">
+                <div class="rtempty-icon"><svg class="rtempty-svg" aria-hidden="true"><use href="#ni-runtime"></use></svg></div>
+              <b data-en="Select firmware to inspect runtime structure">选择一个固件，查看运行结构</b>
+              <span data-en="Full firmware functions, main runtime chains, interrupt scopes and focused call chains; libraries are summarized.">全固件函数一览、main 调用链、中断作用域和单函数链路；库函数自动折叠。</span>
+              <button id="rt-empty-pick" class="btn primary"><svg class="btn-ico" aria-hidden="true"><use href="#ni-file-binary"></use></svg><span data-en="Select ELF / BIN">选择 ELF / BIN</span></button>
+              </div>
+              <div class="seqhint lb">滚轮缩放 · 拖动画布 · 点击空白或按 Esc 取消高亮 · 点击函数看详情</div>
+            </div>
+          </div>
+          <div class="vsplit" id="rt-log-grip" title="拖动调整日志高度"></div>
+          <div class="framebox logbox" id="rt-logbox">
+            <div class="trow logbar">
+              <span class="lb" data-en="Analysis log">分析日志</span><span class="grow"></span>
+              <button id="rt-log-clear" class="btn small" data-en="Clear">清空</button>
+            </div>
+            <div id="rt-log" class="seqlog scrollable lognum"></div>
+          </div>
+        </div>
+        <!-- 烧录：器件库在中间，方便搜型号 -->
+        <div class="workpane" data-work="flash" hidden>
+          <div class="trow">
+            <span class="lb">器件库</span>
+            <select id="fl-src" class="tight">
+              <option value="all">全部来源</option>
+              <option value="target">openocd · 芯片</option>
+              <option value="board">openocd · 开发板</option>
+              <option value="interface">openocd · 适配器</option>
+              <option value="jlink">J-Link 器件库</option>
+            </select>
+            <input id="fl-dev-filter" placeholder="搜型号，如 stm32f4 / nrf52 / rp2040" />
+            <span class="grow"></span>
+            <span id="fl-dev-src" class="lb"></span>
+            <button id="fl-dev-reload" class="btn small">↻ 刷新</button>
+          </div>
+          <div id="fl-boot" class="trow" hidden>
+            <span class="lb" id="fl-boot-text">准备器件库…</span>
+            <div class="envbar small"><div id="fl-boot-bar"></div></div>
+            <span class="lb" id="fl-boot-pct">0%</span>
+          </div>
+          <div id="fl-dev-list" class="devgrid scrollable"></div>
+          <div class="vsplit" id="fl-log-grip" title="拖动调整日志高度"></div>
+          <div class="framebox logbox" id="fl-logbox">
+            <div class="trow logbar">
+              <span class="lb">烧录日志</span><span class="grow"></span>
+              <button id="fl-log-clear" class="btn small">清空</button>
+            </div>
+            <pre id="fl-log" class="rx flashlog scrollable lognum" tabindex="0"></pre>
+          </div>
+        </div>
+
+        <!-- 示波器 -->
+        <div class="workpane" data-work="scope" hidden>
+          <div class="trow scopetoolbar">
+            <div class="scopeidentity">
+              <span class="scopeeyebrow">RIGOL · SCPI</span>
+              <b data-en="Waveform workspace">波形工作台</b>
+              <span id="sc-model" class="scopemodel"></span>
+            </div>
+            <span class="grow"></span>
+            <button id="sc-view-wave" class="btn small primary">波形</button>
+            <button id="sc-view-shot" class="btn small">截屏</button>
+            <span class="sep"></span>
+            <select id="sc-wave-points" class="tight" title="点数：1200 = 屏幕上的数据（快）；更大的走深存储（慢）">
+              <option value="1200">屏幕 1200 点</option>
+              <option value="12000">深存储 12k</option>
+              <option value="120000">深存储 120k</option>
+            </select>
+            <label class="chk" title="每 2 秒自动重读一次"><input type="checkbox" id="sc-wave-auto" /> 自动刷新</label>
+            <button id="sc-wave" class="btn small primary">读波形</button>
+          </div>
+          <div class="scopestage grow">
+            <div class="scopestagehead">
+              <div><b data-en="Waveform view">波形视图</b><span id="sc-wave-state" class="scopestatus"></span></div>
+              <span id="sc-stage-status" class="scopelive">未连接</span>
+            </div>
+            <div id="sc-plot-wrap" class="scopeplotwrap grow">
+              <div id="sc-plot" class="chartbox"></div>
+              <div id="sc-empty" class="scopeempty">
+                <span class="scopeemptyicon">⌁</span>
+                <b data-en="No waveform yet">还没有波形</b>
+                <span data-en="Connect the scope, then click Read waveform. Screen data and 12k / 120k deep memory are supported.">连上示波器后点「读波形」。支持屏幕数据和 12k / 120k 深存储。</span>
+              </div>
+            </div>
+            <img id="sc-shot" class="shot grow" alt="" hidden />
+          </div>
+          <div id="sc-shot-bar" class="trow" hidden>
+            <span id="sc-shot-info" class="lb"></span>
+            <span class="grow"></span>
+            <button id="sc-shot-save" class="btn small">另存为…</button>
+          </div>
+        </div>
+
+        <!-- 屏幕共享（原「屏幕捕获」）：桌面 / VNC / RTSP / RTMP / H.264 -->
+        <div class="workpane" data-work="capture" hidden>
+          <div class="trow capbar">
+            <span class="lb" id="cap-src-label">桌面</span>
+            <span id="cap-badge" class="lb"></span>
+            <span class="grow"></span>
+            <label class="chk" id="cap-ctl-wrap" hidden><input type="checkbox" id="cap-ctl" checked /> 允许控制键鼠</label>
+            <button id="cap-fs" class="btn small" title="全屏（F11）；退出按 Esc 或再按一次">⛶ 全屏</button>
+            <button id="cap-shot" class="btn small" title="把当前这一帧存成 PNG" disabled>保存画面…</button>
+          </div>
+          <div id="cap-view" class="capview" tabindex="0"></div>
+          <div id="cap-fs-hint" class="fshint" hidden>全屏中 · 按 F11 或 Esc 退出</div>
+        </div>
+
+        <!-- 安卓 ADB：连接 / 投屏 / 详细功能 / 日志 四个子页面 -->
+        <div class="workpane adbpane" data-work="adb" hidden>
+          <div class="adbtabs" role="tablist" aria-label="安卓 ADB 页面">
+            <button class="adbtab active" data-adbp="connect">连接</button>
+            <button class="adbtab" data-adbp="mirror">投屏</button>
+            <button class="adbtab" data-adbp="tools">详细功能</button>
+            <button class="adbtab" data-adbp="logs">日志</button>
+          </div>
+
+          <div class="adbpagestack">
+            <section class="adbpage adbconnectpage" data-adbpage="connect">
+              <div class="adbconnectgrid">
+                <section class="adbsection">
+                  <div class="cardtitle">当前设备
+                    <span class="grow"></span>
+                    <button id="adb-refresh" class="btn small" title="重新枚举 USB 与已连接的无线设备">刷新设备</button>
+                  </div>
+                  <div class="field">
+                    <label for="adb-dev">选择设备</label>
+                    <select id="adb-dev"></select>
+                  </div>
+                  <p class="hint">USB 调试需要先在手机上允许本机；无线连接成功后也会出现在这里。</p>
+                </section>
+
+                <section class="adbsection">
+                  <div class="cardtitle">无线调试
+                    <span class="grow"></span>
+                    <button id="adb-mdns" class="btn small" title="扫描局域网内的无线调试广播">扫描设备</button>
+                  </div>
+                  <div id="adb-wl-found" class="adbfound"></div>
+                  <p class="hint">配对成功后会自动等待连接服务广播并连接，不需要再次使用配对端口。</p>
+                </section>
+              </div>
+
+              <details class="adv">
+                <summary>首次配对</summary>
+                <div class="adbformrow">
+                  <label for="adb-pair-addr">配对地址</label>
+                  <input id="adb-pair-addr" class="grow" placeholder="手机配对弹窗中的 192.168.1.33:41053" />
+                  <label for="adb-wl-code">配对码</label>
+                  <input id="adb-wl-code" class="num" inputmode="numeric" maxlength="6" placeholder="257688" />
+                  <button id="adb-pair" class="btn primary" title="adb pair，仅首次配对使用">配对并连接</button>
+                </div>
+              </details>
+
+              <section class="adbsection">
+                <div class="cardtitle">连接地址
+                  <span class="grow"></span>
+                  <span class="hint">来自无线调试广播，不是配对端口</span>
+                </div>
+                <div class="adbformrow">
+                  <label for="adb-connect-addr">连接地址</label>
+                  <input id="adb-connect-addr" class="grow" placeholder="例如 192.168.1.33:42117" />
+                  <button id="adb-connect" class="btn primary">连接</button>
+                  <button id="adb-disconnect" class="btn">断开</button>
+                </div>
+                <pre id="adb-wl-log" class="dbgout adblog" hidden></pre>
+              </section>
+            </section>
+
+            <section class="adbpage adbmirrorpage" data-adbpage="mirror" hidden>
+              <div class="trow">
+                <span class="lb">设备画面</span>
+                <span id="adb-mir-state" class="lb"></span>
+                <span class="grow"></span>
+                <button id="adb-mir" class="btn small primary" title="内置投屏：抓屏轮询，画面可直接点">开始投屏</button>
+                <button id="adb-mir-stop" class="btn small">停止</button>
+                <button id="adb-scrcpy" class="btn small" title="用 scrcpy 打开独立窗口">scrcpy 外置</button>
+                <button id="adb-scrcpy-stop" class="btn small">关闭 scrcpy</button>
+              </div>
+              <div id="adb-view" class="capview fit grown" tabindex="0">
+                <div class="placeholder">选择设备后点「开始投屏」；画面可点击或拖动控制手机。</div>
+              </div>
+              <div class="trow">
+                <button id="adb-key-back" class="btn small">返回</button>
+                <button id="adb-key-home" class="btn small">主屏</button>
+                <button id="adb-key-apps" class="btn small">多任务</button>
+                <button id="adb-key-power" class="btn small">电源键</button>
+                <input id="adb-text" class="grow" placeholder="输入文字" />
+                <button id="adb-text-send" class="btn small">输入</button>
+              </div>
+              <details class="adv">
+                <summary>画面参数</summary>
+                <div class="adbmirrorctl">
+                  <div class="field"><label for="adb-fps">帧率</label><input id="adb-fps" type="number" min="1" max="30" value="6" class="num" /><span class="lb">fps</span></div>
+                  <div class="field"><label for="adb-q">画质</label><input id="adb-q" type="number" min="20" max="95" value="75" class="num" /></div>
+                  <div class="field"><label for="adb-scale">缩放</label>
+                    <select id="adb-scale">
+                      <option value="1">原始</option>
+                      <option value="0.6" selected>60%</option>
+                      <option value="0.35">35%</option>
+                    </select>
+                  </div>
+                  <label class="chk"><input type="checkbox" id="adb-ctl" checked /> 反向控制</label>
+                </div>
+              </details>
+              <details class="adv">
+                <summary>scrcpy 参数</summary>
+                <div class="field"><label for="adb-scrcpy-args">附加参数</label><input id="adb-scrcpy-args" placeholder="--max-size 1280 --max-fps 30" /></div>
+              </details>
+            </section>
+
+            <section class="adbpage adbtoolspage adbpagedscroll" data-adbpage="tools" hidden>
+              <div class="adbtoolgrid">
+                <section class="adbsection">
+                  <div class="cardtitle">传文件</div>
+                  <div class="field">
+                    <label>本机 → 设备</label>
+                    <div class="inline">
+                      <input id="adb-push-file" type="file" hidden />
+                      <button id="adb-pick" class="btn file">选择本机文件</button>
+                    </div>
+                  </div>
+                  <div class="field"><label for="adb-push-to">设备路径</label><input id="adb-push-to" placeholder="/sdcard/Download/x.bin" /></div>
+                  <div class="btnrow"><button id="adb-push" class="btn primary">推送</button></div>
+                  <div class="field"><label for="adb-pull-from">设备上的路径</label><input id="adb-pull-from" placeholder="/sdcard/Download/x.bin" /></div>
+                  <div class="btnrow">
+                    <button id="adb-pull" class="btn">取回本机</button>
+                    <button id="adb-shot-save" class="btn">截图存盘</button>
+                  </div>
+                </section>
+
+                <section class="adbsection">
+                  <div class="cardtitle">APK</div>
+                  <div class="field">
+                    <label>安装包</label>
+                    <div class="inline">
+                      <input id="adb-apk-file" type="file" hidden />
+                      <button id="adb-apk-pick" class="btn file">选择 APK</button>
+                    </div>
+                  </div>
+                  <div class="trow">
+                    <label class="chk"><input type="checkbox" id="adb-apk-r" checked /> 覆盖安装</label>
+                    <span class="grow"></span>
+                    <button id="adb-apk-go" class="btn small primary">安装</button>
+                  </div>
+                  <div class="field"><label for="adb-pkg">卸载包名</label>
+                    <div class="inline"><input id="adb-pkg" placeholder="com.example.app" /><button id="adb-pkg-list" class="btn small">列表</button></div>
+                  </div>
+                  <div class="btnrow"><button id="adb-pkg-rm" class="btn small">卸载</button></div>
+                </section>
+              </div>
+
+              <section class="adbsection">
+                <div class="cardtitle">常用命令</div>
+                <div class="chips" id="adb-quick"></div>
+              </section>
+            </section>
+
+            <section class="adbpage adblogpage" data-adbpage="logs" hidden>
+              <div class="trow">
+                <span class="lb">shell</span>
+                <input id="adb-cmd" class="grow" placeholder="getprop ro.product.model / ls -l /sdcard / dumpsys battery …" />
+                <button id="adb-run" class="btn small primary">执行</button>
+                <button id="adb-clear" class="btn small">清空</button>
+              </div>
+              <pre id="adb-log" class="dbgout adblog"></pre>
+            </section>
+          </div>
+        </div>
+
+        <!-- 内嵌调试：GDB（MI）+ GDB Server -->
+        <div class="workpane dbgpane" data-work="debug" hidden>
+          <div class="trow">
+            <span class="lb">调试控制台</span>
+            <span id="dbg-state" class="dot"></span>
+            <span class="grow"></span>
+            <label class="chk" title="每次 gdb 停下来（断点/单步/异常）就自动刷新右侧面板"><input type="checkbox" id="dbg-auto" checked /> 停下就刷新面板</label>
+            <button id="dbg-refresh" class="btn small">刷新面板</button>
+            <button id="dbg-clear" class="btn small">清空</button>
+          </div>
+          <div class="dbggrid grow">
+            <pre id="dbg-out" class="dbgout"></pre>
+            <div class="dbgside">
+              <div class="cardtitle">断点<span class="grow"></span><button id="dbg-bkpt-add" class="btn small">加断点</button></div>
+              <div id="dbg-bkpt" class="dbglist"></div>
+              <div class="cardtitle">调用栈</div>
+              <div id="dbg-stack" class="dbglist"></div>
+              <div class="cardtitle">局部变量</div>
+              <div id="dbg-vars" class="dbglist"></div>
+              <div class="cardtitle">寄存器</div>
+              <div id="dbg-regs" class="dbglist"></div>
+            </div>
+          </div>
+          <div class="trow">
+            <input id="dbg-in" class="grow dbgin" placeholder="gdb 命令（回车发送）：target extended-remote :3333 / break main / continue …" />
+            <button id="dbg-send" class="btn small primary">发送</button>
+          </div>
+        </div>
+
+        <!-- 逻辑分析仪（先留空） -->
+        <div class="workpane" data-work="logic" hidden>
+          <div class="trow">
+            <span class="lb">逻辑分析仪</span>
+            <span id="la-info" class="lb"></span>
+            <span class="grow"></span>
+            <select id="la-scn" class="tight" title="示例场景"></select>
+            <button id="la-demo" class="btn small primary">载入示例</button>
+            <button id="la-import" class="btn small">导入 VCD / CSV…</button>
+            <button id="la-bin" class="btn small">原始二进制…</button>
+          </div>
+          <details class="adv ladevdetails">
+            <summary>真机采集（sigrok）</summary>
+            <div class="trow ladevbar">
+              <span class="lb">真机</span>
+              <select id="la-dev" class="tight" title="sigrok 看到的设备（fx2lafw / Saleae / DSLogic…）"></select>
+              <button id="la-dev-refresh" class="btn small" title="重新扫描设备">↻</button>
+              <span class="lb">采样率</span>
+              <select id="la-dev-rate" class="tight" title="设备支持的采样率"></select>
+              <span class="lb">点数</span>
+              <input id="la-dev-samples" class="la-devnum" value="200000" title="这次采多少个点" />
+              <span class="lb">通道</span>
+              <span id="la-dev-chans" class="ladevchans"></span>
+              <button id="la-dev-start" class="btn small primary">采集</button>
+              <span id="la-dev-state" class="lb"></span>
+              <span id="la-dev-bw" class="lb" title="DSLogic 的采样率是所有已启用通道共享的"></span>
+            </div>
+          </details>
+          <div class="trow laviewbar">
+            <span class="lb">视图</span>
+            <button id="la-zout" class="btn small" title="缩小">−</button>
+            <button id="la-zin" class="btn small" title="放大">＋</button>
+            <button id="la-fit" class="btn small">适应窗口</button>
+            <button id="la-row-dec" class="btn small" title="降低行高，多看几路">行 −</button>
+            <button id="la-row-inc" class="btn small" title="增大行高，波形更清楚">行 ＋</button>
+            <span id="la-span" class="lb"></span>
+            <span id="la-zoomspan" class="lb"></span>
+            <span class="grow"></span>
+            <span id="la-src" class="lb"></span>
+          </div>
+          <div class="lagrid grow">
+            <div class="lalabels" id="la-labels"></div>
+            <div class="lawrap" id="la-wrap">
+              <svg id="la-wave-svg" class="lawavesvg" aria-hidden="true"></svg>
+              <div id="la-text-layer" class="latextlayer" aria-hidden="true"></div>
+              <svg id="la-overlay-svg" class="lawavesvg lawave-overlay" aria-hidden="true"></svg>
+              <div id="la-cur-layer" class="latextlayer lawave-overlay" aria-hidden="true"></div>
+              <canvas id="la-canvas" class="lacanvas-input" tabindex="0"></canvas>
+            </div>
+          </div>
+          <div class="trow lacurbar">
+            <span class="lb">光标</span>
+            <span class="lb">A <b id="la-a">—</b></span>
+            <span class="lb">B <b id="la-b">—</b></span>
+            <span class="lb">Δt <b id="la-dt">—</b></span>
+            <span class="lb">1/Δt <b id="la-freq">—</b></span>
+            <span class="lb">t <b id="la-hover">—</b></span>
+            <span class="lb">值 <b id="la-hoverv">—</b></span>
+            <button id="la-add-mark" class="btn tiny">＋标记</button>
+            <button id="la-clr-cur" class="btn tiny">清光标</button>
+            <div id="la-marks" class="lamarks"></div>
+            <span class="grow"></span>
+            <span id="la-msg" class="lb"></span>
+          </div>
+        </div>
+      </section>
+      <div class="gutter" id="gutter-r" title="拖动调整参数区宽度（双击复位）"></div>
+
+      <!-- ===================== 右：参数区 ===================== -->
+      <aside class="params">
+        <!-- Agent 参数：右侧三页（浏览器 / 技能与 MCP / 文本） -->
+        <div class="parampane agentpane" data-param="agent" hidden>
+          <div class="agptabs">
+            <button class="agptab active" data-agp="skills">Agent 信息</button>
+            <button class="agptab" data-agp="text">文本</button>
+            <button class="agptab" data-agp="browser">浏览器</button>
+          </div>
+
+          <!-- ① 共享浏览器：与浏览器页同一 WebView2，URL / 登录态 / 历史同步 -->
+          <div class="agppane" data-agpane="browser" hidden>
+            <div class="agbrchrome">
+              <button id="ag-br-back" class="kbicon" title="上一个页面"><svg aria-hidden="true"><use href="#ni-arrow-left"></use></svg></button>
+              <button id="ag-br-location" class="agbrlocation" type="button" title="点击编辑网址">
+                <span id="ag-br-location-icon" class="agbrlocationicon"><svg aria-hidden="true"><use href="#ni-globe"></use></svg></span>
+                <span id="ag-br-location-text" data-en="Opened by the Agent">由 Agent 打开页面</span>
+              </button>
+              <button id="ag-br-edit" class="kbicon" title="输入网址"><svg aria-hidden="true"><use href="#ni-edit"></use></svg></button>
+              <button id="ag-br-ext" class="kbicon" title="用系统浏览器打开"><svg aria-hidden="true"><use href="#ni-external"></use></svg></button>
+            </div>
+            <div id="ag-br-editor" class="agbreditor" hidden>
+              <input id="ag-br-url" autocomplete="off" spellcheck="false" placeholder="example.com" />
+              <button id="ag-br-go" class="btn small primary">打开</button>
+            </div>
+            <div class="agbrpagehead">
+              <div class="agbrmeta">
+                <div class="agbrtitle" id="ag-br-title" data-en="Waiting for the Agent to open a page">等待 Agent 打开页面</div>
+                <div id="ag-br-state" class="agbrstatus" data-en="Pages open through browser_* tools or the address button">页面由 browser_* 工具或地址按钮打开</div>
+              </div>
+              <div class="agbractions">
+                <button id="ag-br-show" class="btn small" title="在浏览器页查看共享页面"><svg aria-hidden="true"><use href="#ni-globe"></use></svg></button>
+                <button id="ag-br-src" class="btn small" title="查看当前页 HTML 源码">&lt;/&gt;</button>
+              </div>
+            </div>
+            <pre id="ag-br-body" class="agbrbody">（读取当前页后可在这里查看正文 / 源码）</pre>
+          </div>
+
+          <!-- ② Agent 信息（上）+ 折叠的上下文成分 / 技能 / MCP（下） -->
+          <div class="agppane" data-agpane="skills">
+            <div class="cardtitle">运行概览</div>
+            <div id="ag-info" class="aginfo"></div>
+            <details class="adv">
+              <summary>上下文成分</summary>
+              <div id="ag-ctx" class="aginfo"></div>
+            </details>
+            <details class="adv">
+              <summary>技能</summary>
+              <div class="cardacts">
+                <button id="ag-skill-refresh" class="btn small">↻</button>
+                <button id="ag-skill-add" class="btn small" title="去设置里导入 / 新建技能">＋</button>
+              </div>
+              <div id="ag-skill-table" class="agtable"></div>
+            </details>
+            <details class="adv">
+              <summary>MCP 服务</summary>
+              <div class="cardacts">
+                <button id="ag-mcp-refresh" class="btn small">↻</button>
+                <button id="ag-mcp-add" class="btn small" title="去设置里新增 MCP 服务">＋</button>
+              </div>
+              <div id="ag-mcp-table" class="agtable"></div>
+            </details>
+          </div>
+
+
+          <!-- ③ 文本 -->
+          <div class="agppane" data-agpane="text" hidden>
+            <div class="trow">
+              <button id="ag-tx-open" class="btn small">打开文件</button>
+              <button id="ag-tx-save" class="btn small">另存为</button>
+              <button id="ag-tx-ws" class="btn small">存到工作区</button>
+              <span class="grow"></span>
+              <button id="ag-tx-clear" class="btn small danger">清空</button>
+            </div>
+            <div class="field"><label for="ag-tx-name">标题</label><input id="ag-tx-name" placeholder="（来自文件名 / agent）" /></div>
+            <textarea id="ag-tx-body" class="agtext" spellcheck="false" placeholder="这里可以查看或编辑文本：打开本地文件，或接收 Agent 推送的文本内容。"></textarea>
+            <p class="hint" id="ag-tx-hint">只读展示 + 编辑；「存到工作区」会写进当前会话的工作区。</p>
+          </div>
+        </div>
+
+          <!-- 调试参数 -->
+          <div class="parampane" data-param="debug" hidden>
+            <div class="cardtitle">GDB</div>
+            <div class="field"><label for="dbg-gdb-path">gdb 路径</label>
+              <input id="dbg-gdb-path" placeholder="arm-none-eabi-gdb（留空=用 PATH 里的 gdb）" /></div>
+            <div class="field"><label for="dbg-gdb-args">附加参数</label>
+              <input id="dbg-gdb-args" placeholder="可留空；例：-ex &quot;target extended-remote :3333&quot;" /></div>
+            <div class="btnrow">
+              <button id="dbg-gdb-start" class="btn primary">启动 gdb</button>
+              <button id="dbg-gdb-stop" class="btn">关闭 gdb</button>
+            </div>
+            <div class="cardtitle">GDB Server（openocd / J-Link）</div>
+            <div class="field"><label for="dbg-server-prog">可执行文件</label>
+              <input id="dbg-server-prog" placeholder="openocd（也可以 JLinkGDBServerCL / pyocd）" /></div>
+            <div class="field"><label for="dbg-server-args">参数</label>
+              <input id="dbg-server-args" placeholder="-f interface/cmsis-dap.cfg -f target/stm32h7x.cfg" /></div>
+            <div class="btnrow">
+              <button id="dbg-server-start" class="btn primary">启动 Server</button>
+              <button id="dbg-server-stop" class="btn">停 Server</button>
+            </div>
+            <div class="cardtitle">固件 / 运行控制</div>
+            <div class="field"><label for="dbg-elf">ELF / axf</label>
+              <div class="inline">
+                <input id="dbg-elf" placeholder="选一个 .elf（file + load）" />
+                <button id="dbg-elf-pick" class="btn icon" title="选择文件">…</button>
+              </div>
+            </div>
+            <div class="btnrow">
+              <button id="dbg-load" class="btn small">载入固件</button>
+              <button id="dbg-cont" class="btn small primary">▶ 继续</button>
+            </div>
+            <div class="btnrow">
+              <button id="dbg-halt" class="btn small">⏸ 暂停</button>
+              <button id="dbg-step" class="btn small">单步</button>
+              <button id="dbg-next" class="btn small">下一行</button>
+            </div>
+            <div class="btnrow">
+              <button id="dbg-finish" class="btn small">跳出函数</button>
+              <button id="dbg-reset" class="btn small" title="monitor reset halt（openocd 语法；J-Link 用 monitor reset）">复位</button>
+            </div>
+          </div>
+
+        <!-- USB 设备管理器：只保留设备树，占满右栏给抓包分析留出中间空间 -->
+        <div class="parampane usbmanpane" data-param="usb" hidden>
+          <div class="usbmanhead">
+            <span class="cardtitle">设备管理器</span>
+            <span class="grow"></span>
+            <button id="usb-rescan2" class="btn tiny" title="重新扫描设备">重新扫描</button>
+            <button id="usb-elev2" class="btn tiny primary" title="需要管理员权限才能读取 Hub 端口和描述符">管理员读取</button>
+          </div>
+          <div id="usb-sum" class="lb usbmansum"></div>
+          <div id="usb-list" class="usblist grow"></div>
+        </div>
+
+        <!-- 环境配置参数 -->
+        <div class="parampane" data-param="env" hidden>
+          <div class="cardtitle">首次运行检查</div>
+          <div id="env-first" class="aginfo dcinfo"></div>
+          <div class="btnrow">
+            <button id="env-fix-required" class="btn primary" data-en="Install required">安装必需项</button>
+          </div>
+          <p class="hint" data-en="Required items are core connection drivers (such as CH340). Missing items trigger a startup notice.">必需项为基础连接驱动（如 CH340 串口驱动），缺失时会在启动后提示。</p>
+
+          <details class="adv">
+            <summary>安装位置与内置驱动</summary>
+            <div class="field"><label for="env-dir2">目录</label>
+              <div class="inline">
+                <input id="env-dir2" placeholder="例如 F:\ENV" />
+                <button id="env-dir-pick2" class="btn icon" title="选目录">…</button>
+              </div>
+            </div>
+            <p class="hint" data-en="Portable tools (archives and Git repositories) extract here; winget packages install to their system defaults. Leave blank for the default environment directory.">便携工具（压缩包与 Git 仓库）解压至此目录；winget 组件安装至系统默认路径。留空则自动使用默认环境目录。</p>
+            <p class="hint">小驱动可放入 <code id="env-bundled-path">drivers\&lt;组件id&gt;\</code>（支持 exe / msi / inf），安装时优先使用本地包。</p>
+          </details>
+
+          <div class="cardtitle">安装进度<span class="grow"></span><span id="env-prog-name" class="lb"></span></div>
+          <div class="envbar"><div id="env-bar"></div></div>
+          <pre id="env-log" class="envlog"></pre>
+        </div>
+
+        <!-- 传输参数 -->
+        <div class="parampane" data-param="link" hidden>
+          <div class="cardtitle">从这里开始</div>
+          <div class="field">
+            <label for="mode">方式</label>
+            <select id="mode" title="连接方式">
+              <option value="serial">串口</option>
+              <option value="tcp_client">TCP Client</option>
+              <option value="tcp_server">TCP Server</option>
+              <option value="udp">UDP</option>
+              <option value="ssh">SSH（远程 shell）</option>
+            </select>
+          </div>
+          <div data-mode="serial">
+            <div class="field">
+              <label for="ports">串口</label>
+              <div class="inline">
+                <select id="ports" title="串口"></select>
+                <button id="refresh" class="btn icon" title="重新扫描串口">↻</button>
+              </div>
+            </div>
+            <div class="field"><label for="baud">波特率</label><select id="baud" title="波特率"></select></div>
+            <details class="adv">
+              <summary>高级参数</summary>
+              <div class="field">
+                <label for="baud-custom-chk">自定义</label>
+                <div class="inline">
+                  <input type="checkbox" id="baud-custom-chk" class="chk" title="启用自定义波特率" />
+                  <input id="baud-custom" type="number" min="1" max="4000000" placeholder="例如 250000" title="自定义波特率" disabled />
+                </div>
+              </div>
+              <div class="field"><label for="data-bits">数据位</label><select id="data-bits"></select></div>
+              <div class="field"><label for="stop-bits">停止位</label><select id="stop-bits"></select></div>
+              <div class="field"><label for="parity">校验位</label><select id="parity"></select></div>
+              <div class="field"><label for="flow">流控</label><select id="flow"></select></div>
+              <div class="field">
+                <label data-en="Signals">控制线</label>
+                <div class="inline serial-signals">
+                  <label class="chk" title="默认开启（与 SSCOM 一致）；连接后可实时切换"><input type="checkbox" id="serial-dtr" checked /> DTR</label>
+                  <label class="chk" title="默认关闭（与 SSCOM 一致）；硬件流控下由驱动接管"><input type="checkbox" id="serial-rts" /> RTS</label>
+                </div>
+              </div>
+            </details>
+          </div>
+          <div data-mode="tcp_client" hidden>
+            <div class="field"><label for="tcp-client-host">目标 IP</label><input id="tcp-client-host" title="目标 IP" value="192.168.1.100" /></div>
+            <div class="field"><label for="tcp-client-port">端口</label><input id="tcp-client-port" type="number" value="6666" /></div>
+            <div class="field"><label for="tcp-client-iface">网卡</label><select id="tcp-client-iface" class="net-iface"></select></div>
+          </div>
+          <div data-mode="tcp_server" hidden>
+            <div class="field"><label for="tcp-server-host">监听地址</label><input id="tcp-server-host" value="0.0.0.0" /></div>
+            <div class="field"><label for="tcp-server-port">端口</label><input id="tcp-server-port" type="number" value="9000" /></div>
+            <div class="field"><label for="tcp-server-iface">网卡</label><select id="tcp-server-iface" class="net-iface"></select></div>
+          </div>
+          <div data-mode="udp" hidden>
+            <div class="field"><label for="udp-local-port">本地端口</label><input id="udp-local-port" type="number" value="9001" /></div>
+            <div class="field"><label for="udp-iface">网卡</label><select id="udp-iface" class="net-iface"></select></div>
+            <div class="field"><label for="udp-remote-host">远端 IP</label><input id="udp-remote-host" value="127.0.0.1" /></div>
+            <div class="field"><label for="udp-remote-port">远端端口</label><input id="udp-remote-port" type="number" value="9001" /></div>
+          </div>
+          <div data-mode="ssh" hidden>
+            <div class="ssh-recent">
+              <div class="ssh-recent-head">
+                <span>最近连接</span>
+                <span class="grow"></span>
+                <span id="ssh-recent-count" class="lb"></span>
+              </div>
+              <div id="ssh-recent-list" class="ssh-recent-list"></div>
+              <div id="ssh-recent-empty" class="ssh-recent-empty">连接成功后可在这里一键重连</div>
+            </div>
+            <div class="ssh-fields">
+              <div class="field ssh-host-field"><label for="ssh-host">主机</label><input id="ssh-host" data-hist="ssh-host" value="192.168.1.10" autocomplete="off" /></div>
+              <div class="field ssh-port-field"><label for="ssh-port">端口</label><input id="ssh-port" type="number" value="22" /></div>
+              <div class="field ssh-user-field"><label for="ssh-user">用户名</label><input id="ssh-user" data-hist="ssh-user" placeholder="root / pi / ubuntu" autocomplete="username" /></div>
+              <div class="field ssh-pass-field"><label for="ssh-pass">密码</label><input id="ssh-pass" type="password" placeholder="密码（可留空）" autocomplete="current-password" /></div>
+            </div>
+            <label class="chk ssh-remember"><input type="checkbox" id="ssh-remember" /> 记住密码（Windows DPAPI）</label>
+            <details class="adv">
+              <summary>高级</summary>
+              <div class="field"><label for="ssh-extra">附加参数</label><input id="ssh-extra" placeholder="-i C:\Users\me\.ssh\id_ed25519" /></div>
+            </details>
+          </div>
+          <div class="btnrow">
+            <button id="open" class="btn primary">连接</button>
+            <button id="close" class="btn">断开</button>
+            <button type="button" class="btn small narrow-only" data-expand="link" aria-expanded="false">更多参数</button>
+          </div>
+          <div class="cardtitle">统计</div>
+          <div id="stats" class="stats">—</div>
+
+          <!-- 快捷发送：常用命令一张表（增 / 删 / 改 / 查），点行直接发 -->
+          <div class="cardtitle">快捷发送
+            <span class="grow"></span>
+            <input id="qs-filter" class="num qsfilter" placeholder="搜索…" />
+            <span id="qs-count" class="lb"></span>
+            <button id="qs-edit" class="btn small" title="打开快捷发送编辑器：新增 / 改 / 删">✎ 编辑</button>
+          </div>
+          <div class="qstable">
+            <div class="qshead">
+              <span>名称</span><span>内容</span><span>类型</span><span></span>
+            </div>
+            <div id="qs-list" class="qsbody"></div>
+          </div>
+          <!-- 增 / 改 / 删都放到「✎ 编辑」那个弹窗里（跟指令表一个路子）：
+               以前在下面塞了个内联表单，右栏一窄就折成 5 行、还跟表格不对齐。 -->
+        </div>
+
+        <!-- 升级参数 -->
+        <div class="parampane" data-param="upgrade" hidden>
+          <div class="cardtitle">从这里开始</div>
+          <div class="protocol-note">
+            <span class="protocol-badge">KDock OTA</span>
+            <div>
+              <b>自有 Bootloader / App 升级</b>
+              <p id="upg-protocol-note">串口使用 cshell + YMODEM；网口使用 SVC1 服务通道。</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="upg-mode">方式</label>
+            <select id="upg-mode">
+              <option value="serial">串口</option>
+              <option value="tcp_client">TCP Client</option>
+              <option value="udp">UDP</option>
+            </select>
+          </div>
+          <div data-upgm="serial">
+            <div class="field">
+              <label for="upg-ports">串口</label>
+              <div class="inline">
+                <select id="upg-ports"></select>
+                <button id="upg-refresh" class="btn icon" title="重新扫描串口">↻</button>
+              </div>
+            </div>
+            <div class="field"><label for="upg-baud">波特率</label><select id="upg-baud"></select></div>
+          </div>
+          <div data-upgm="tcp_client udp" hidden>
+            <div class="field"><label for="upg-host">目标 IP</label><input id="upg-host" value="192.168.1.100" /></div>
+            <div class="field"><label for="upg-port">端口</label><input id="upg-port" type="number" value="6666" /></div>
+            <div class="field"><label for="upg-iface">网卡</label><select id="upg-iface" class="net-iface"></select></div>
+          </div>
+          <div class="btnrow">
+            <button id="upg-open" class="btn primary">连接</button>
+            <button id="upg-close" class="btn">断开</button>
+          </div>
+          <div class="state"><span class="dot" id="upg-link">未连接</span></div>
+
+          <div class="cardtitle">固件</div>
+          <div class="field">
+            <label for="upg-source">来源</label>
+            <select id="upg-source">
+              <option value="local">本地文件</option>
+              <option value="server">服务器</option>
+            </select>
+          </div>
+          <div class="field" id="upg-local-row">
+            <label>文件</label>
+            <div class="inline">
+              <input id="upg-local" type="file" accept=".fw" hidden />
+              <button id="upg-pick" class="btn file">选择 .fw 文件</button>
+            </div>
+          </div>
+          <div id="upg-url-row" hidden>
+            <div class="field" id="upg-url-field">
+              <label for="upg-url">地址</label>
+              <input id="upg-url" placeholder="固件目录 / manifest.json / 单个 .fw 的地址" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="upg-version">版本</label>
+            <div class="inline">
+              <select id="upg-version"><option value="">（先读版本）</option></select>
+              <button id="upg-read" class="btn" title="读取可用版本，明细打到中间输出">读版本</button>
+            </div>
+          </div>
+          <div class="btnrow"><button id="upg-go" class="btn primary">升级</button></div>
+          <div class="state"><span class="dot" id="upg-state"></span></div>
+        </div>
+
+        <!-- 文件参数 -->
+        <div class="parampane" data-param="files" hidden>
+          <div class="cardtitle">从这里开始</div>
+          <div class="field">
+            <label for="fl-mode">方式</label>
+            <select id="fl-mode">
+              <option value="serial">串口</option>
+              <option value="tcp_client">TCP Client</option>
+              <option value="ftp">FTP</option>
+              <option value="ftps">FTPS（显式 TLS）</option>
+              <option value="ftps_implicit">FTPS（隐式 990）</option>
+              <option value="tftp">TFTP</option>
+            </select>
+          </div>
+          <div data-flm="serial">
+            <div class="field">
+              <label for="fl-ports">串口</label>
+              <div class="inline">
+                <select id="fl-ports"></select>
+                <button id="fl-refresh" class="btn icon" title="重新扫描串口">↻</button>
+              </div>
+            </div>
+            <div class="field"><label for="fl-baud">波特率</label><select id="fl-baud"></select></div>
+          </div>
+          <div data-flm="tcp_client" hidden>
+            <div class="field"><label for="fl-host">目标 IP</label><input id="fl-host" value="192.168.1.100" /></div>
+            <div class="field"><label for="fl-port">端口</label><input id="fl-port" type="number" value="6666" /></div>
+          </div>
+          <div data-flm="ftp ftps ftps_implicit tftp" hidden>
+            <div class="field"><label for="fl-net-host">服务器</label><input id="fl-net-host" data-hist="fl-net-host" value="192.168.1.100" /></div>
+            <div class="field"><label for="fl-net-port">端口</label><input id="fl-net-port" type="number" placeholder="默认 21 / 990 / 69" /></div>
+            <div class="field" data-flm="ftp ftps ftps_implicit"><label for="fl-net-user">用户名</label><input id="fl-net-user" data-hist="fl-net-user" placeholder="anonymous" /></div>
+            <div class="field" data-flm="ftp ftps ftps_implicit"><label for="fl-net-pass">密码</label><input id="fl-net-pass" type="password" /></div>
+            <div class="trow" data-flm="ftps ftps_implicit"><label class="chk" title="内网设备大多是自签名证书；不勾就一直用系统信任根校验"><input type="checkbox" id="fl-net-insecure" /> 不校验证书（自签名）</label></div>
+            <p class="hint" data-flm="ftp ftps ftps_implicit">FTP 的列表优先用 <code>MLSD</code>（带大小/时间），老服务器退回 <code>LIST</code>；传输一律二进制（TYPE I）。</p>
+            <p class="hint" data-flm="tftp">TFTP 没有目录/列表这一说：直接填要取或送的文件路径（相对根目录即可），端口默认 69。</p>
+          </div>
+          <div class="field" data-flm="tcp_client ftp ftps ftps_implicit tftp"><label for="fl-iface">网卡</label><select id="fl-iface" class="net-iface"></select></div>
+          <div class="btnrow">
+            <button id="fl-open" class="btn primary">连接</button>
+            <button id="fl-close" class="btn">断开</button>
+          </div>
+          <div class="state"><span class="dot" id="fl-link">未连接</span></div>
+          <div class="cardtitle">取回本机</div>
+          <div class="field"><label for="fl-save-dir" data-en="Save to">下载到</label><input id="fl-save-dir" placeholder="本机目录" data-en-ph="Local folder" /></div>
+          <div class="btnrow"><button id="fl-pull" class="btn" data-en="Download to PC">下载到本机</button></div>
+          <div class="cardtitle">发到设备</div>
+          <div class="field">
+            <label>文件</label>
+            <div class="inline">
+              <input id="fl-send-file" type="file" hidden />
+              <button id="fl-pick" class="btn file">选择本机文件</button>
+            </div>
+          </div>
+          <div class="field"><label for="fl-send-path">写到</label><input id="fl-send-path" placeholder="/config/xxx.bin" /></div>
+          <div class="btnrow"><button id="fl-send" class="btn primary" data-en="Upload to device">上传到设备</button></div>
+
+          <!-- 内置 TFTP 服务端：给下位机/设备来取固件用（不依赖任何外部程序） -->
+          <details class="adv" id="fl-tftp-srv-box">
+            <summary>内置 TFTP 服务端</summary>
+            <div class="field">
+              <label for="fl-tftp-root">根目录</label>
+              <div class="inline">
+                <input id="fl-tftp-root" placeholder="要给出去的文件放这儿" />
+                <button id="fl-tftp-pick" class="btn icon" title="选目录">…</button>
+              </div>
+            </div>
+            <div class="field"><label for="fl-tftp-port">端口</label><input id="fl-tftp-port" type="number" value="69" /></div>
+            <div class="trow"><label class="chk" title="打开后允许设备把文件写进来（慎用：会落到根目录下）"><input type="checkbox" id="fl-tftp-write" /> <span data-en="Allow writes">允许写入</span></label></div>
+            <div class="btnrow">
+              <button id="fl-tftp-go" class="btn small primary">启动</button>
+              <button id="fl-tftp-stop" class="btn small">停止</button>
+            </div>
+            <div class="state"><span class="dot" id="fl-tftp-state">未启动</span></div>
+            <p class="hint">示例：<code>tftp -i 本机IP GET kdock.bin</code></p>
+            <pre id="fl-tftp-log" class="dbgout tftplog"></pre>
+          </details>
+        </div>
+
+        <!-- 命令表：整张表放右栏，中栏留给输入/输出，点了就能直接看反馈 -->
+        <div class="parampane cmdpane" data-param="cmds" hidden>
+          <div class="trow cmdhead"><span class="lb" title="常用命令（Linux）">常用命令（Linux）</span><span class="grow"></span>
+            <button id="cmd-help" class="btn small" title="怎么用 / 怎么自定义">?</button>
+            <button id="cmd-edit" class="btn small" title="打开指令表编辑器：加组 / 加指令 / 改名 / 删除 / 恢复默认">✎ 编辑指令表</button></div>
+          <input id="cmd-filter" class="dirinput" placeholder="搜索命令 / 说明" />
+          <div id="cmd-table" class="cmdtable scrollable grow"></div>
+          <p class="hint">点命令名 = 填进输入框；行尾 ▶ = 直接发。要加 / 改 / 删就点上面的
+            <b>✎ 编辑指令表</b>（在弹窗里改，主页只管用）。加了什么存在 <code>agent/commands.json</code>，
+            下次开机还在（「设置 → 缓存」里能看到它、也能删）。</p>
+        </div>
+
+        <!-- 批量文本参数：跟"数据计算"一样是一张张可折叠的卡；"改输入框"的动作共用同一个范围 -->
+        <div class="parampane" data-param="batch" hidden>
+          <div class="trow dctools">
+            <span class="lb">批量文本</span>
+            <span class="grow"></span>
+            <button id="bt-expand-all" class="btn small">全部展开</button>
+            <button id="bt-collapse-all" class="btn small">全部折叠</button>
+          </div>
+
+          <!-- ① 所有"改左边输入框"的动作都收在这一张卡里，共用一个范围（选中 / 每行 / 整篇） -->
+          <details class="calccard dcsection" data-btsec="edit" open>
+            <summary class="dcsum">
+              <span class="dcttl">查找 / 替换 / 改写</span>
+              <span class="grow"></span>
+              <span class="dchint">Ctrl+F 找 · F3 下一个</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">查找</label>
+                <div class="dcctl"><input id="bt-find" class="dirinput grow" placeholder="要查找的内容" /></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">替换成</label>
+                <div class="dcctl"><input id="bt-replace" class="dirinput grow" placeholder="留空 = 删掉匹配" /></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">匹配</label>
+                <div class="dcctl">
+                  <label class="chk"><input type="checkbox" id="bt-find-word" /> 全词</label>
+                  <label class="chk" title="忽略大小写；空格还能匹配换行 / 多个空格"><input type="checkbox" id="bt-find-fuzzy" /> 模糊</label>
+                  <label class="chk"><input type="checkbox" id="bt-find-re" /> 正则</label>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">范围</label>
+                <div class="dcctl">
+                  <div class="dcchips" id="bt-scope" data-val="all"></div>
+                  <span id="bt-find-count" class="hint"></span>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">替换</label>
+                <div class="dcctl">
+                  <button id="bt-find-prev" class="btn small" title="上一个（Shift+Enter）">↑</button>
+                  <button id="bt-find-next" class="btn small" title="下一个（Enter / F3）">↓ 找下一个</button>
+                  <button id="bt-replace-one" class="btn small">替换</button>
+                  <button id="bt-replace-all" class="btn small primary">全部替换</button>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">大小写</label>
+                <div class="dcctl">
+                  <button class="btn small bt-case-btn" data-case="upper">大写</button>
+                  <button class="btn small bt-case-btn" data-case="lower">小写</button>
+                  <button class="btn small bt-case-btn" data-case="title">首字母大写</button>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">缩进</label>
+                <div class="dcctl">
+                  <div class="dcchips" id="bt-indent" data-val="brace"></div>
+                  <button id="bt-indent-run" class="btn small primary">整理</button>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb"></label>
+                <div class="dcctl"><span class="hint">这一卡改的是<b>左边输入框</b>；范围选「选中部分」时只改选中的那段；正则里的 ^ $ 在「每一行」和「整篇」下含义不同。</span></div>
+              </div>
+              <p class="hint" id="bt-msg"></p>
+            </div>
+          </details>
+
+          <!-- ② JSON 整理 -->
+          <details class="calccard dcsection" data-btsec="json">
+            <summary class="dcsum">
+              <span class="dcttl">JSON 整理</span>
+              <span class="grow"></span>
+              <span class="dchint">格式化 · 压缩</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">缩进</label>
+                <div class="dcctl"><div class="dcchips" id="bt-json-indent" data-val="2"></div></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb"></label>
+                <div class="dcctl">
+                  <button id="bt-json-fmt" class="btn small primary">格式化</button>
+                  <button id="bt-json-min" class="btn small">压缩成一行</button>
+                </div>
+              </div>
+              <p class="hint">按标准 JSON 解析后再排版（看不懂就告诉你错在第几个字符，并退一步按花括号重排）。一行一份 JSON 的日志也认。</p>
+            </div>
+          </details>
+
+          <!-- ③ 逐行处理：这张卡是"结果 / 发送"用的流水线，改一下马上生效 -->
+          <details class="calccard dcsection" data-btsec="lines">
+            <summary class="dcsum">
+              <span class="dcttl">逐行处理</span>
+              <span class="grow"></span>
+              <span class="dchint">实时作用在结果与发送</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">行</label>
+                <div class="dcctl">
+                  <label class="chk"><input type="checkbox" id="bt-trim" checked /> 去首尾空白</label>
+                  <label class="chk"><input type="checkbox" id="bt-skip-empty" checked /> 丢掉空行</label>
+                  <label class="chk"><input type="checkbox" id="bt-dedupe" /> 去重</label>
+                  <label class="chk"><input type="checkbox" id="bt-sort" /> 排序</label>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">行号</label>
+                <div class="dcctl">
+                  <label class="chk"><input type="checkbox" id="bt-number" /> 加行号</label>
+                  <input type="number" id="bt-num-start" class="num" min="0" max="999999" value="1" />
+                  <span class="hint">从几开始</span>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">前缀</label>
+                <div class="dcctl"><input id="bt-prefix" class="dirinput grow" placeholder="例：AT+" /></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">后缀</label>
+                <div class="dcctl"><input id="bt-suffix" class="dirinput grow" placeholder="例：\r\n" /></div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb">每行大小写</label>
+                <div class="dcctl">
+                  <select id="bt-case" class="tight">
+                    <option value="">不改</option>
+                    <option value="upper">转大写</option>
+                    <option value="lower">转小写</option>
+                  </select>
+                </div>
+              </div>
+              <p class="hint">前缀 / 后缀里可以写 <code>\r</code> <code>\n</code> <code>\t</code>（按控制字符发）。</p>
+            </div>
+          </details>
+
+          <!-- ④ 输出格式 -->
+          <details class="calccard dcsection" data-btsec="out">
+            <summary class="dcsum">
+              <span class="dcttl">输出格式</span>
+              <span class="grow"></span>
+              <span class="dchint">原样 · HEX · JSON · CSV</span>
+            </summary>
+            <div class="dcbody">
+              <div class="dcrow">
+                <label class="dclb">格式</label>
+                <div class="dcctl">
+                  <select id="bt-format" class="tight wide">
+                    <option value="lines">原样（一行一条）</option>
+                    <option value="hexarr">HEX 数组 0x41,0x42…</option>
+                    <option value="hexstr">HEX 字符串 4142…</option>
+                    <option value="json">JSON 数组</option>
+                    <option value="csv">逗号连接</option>
+                    <option value="carray">C 数组 {0x41,0x42}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="dcrow">
+                <label class="dclb"></label>
+                <div class="dcctl">
+                  <button id="bt-out-to-in" class="btn small" title="把右边结果搬回左边输入，接着往下处理">结果 → 输入</button>
+                  <span class="hint">HEX 那几种按 UTF-8 字节转（中文也行）</span>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- 计算器参数：这里只放历史记录（标记过的才会留下），值本身在中间显示区 -->
+        <div class="parampane" id="calc-history-pane" data-param="calc" hidden>
+          <div class="cardtitle">历史记录
+            <span class="grow"></span>
+            <span id="calc-hist-count" class="lb"></span>
+            <button id="calc-hist-clear" class="btn small" title="只清没标记的（★ 的留下）">清未标记</button>
+            <button id="calc-hist-clear-all" class="btn small danger" title="连标记的一起清掉">清空</button>
+          </div>
+          <div id="calc-hist" class="calchist"></div>
+          <div class="cardtitle">各进制一览</div>
+          <div id="calc-radix2" class="aginfo"></div>
+        </div>
+
+        <!-- 数据计算参数：串口常用换算（原来在计算器右栏） -->
+        <div class="parampane" data-param="datacalc" hidden>
+          <div class="cardtitle">串口常用换算</div>
+          <div id="calc-baud" class="aginfo"></div>
+          <p class="hint">位时间 = 1 / 波特率。开 8N1 时一个字节 10 位，所以 115200 下发一个字节约 86.8 µs。</p>
+          <div class="cardtitle">说明</div>
+          <p class="hint">左边是「文件校验 / 浮点 / 进制字节序 / AES / RSA」。AES 与 RSA 走系统的 WebCrypto（浏览器内实现，不发到网上）；密钥只在你本机的框里，不写盘。</p>
+        </div>
+
+        <!-- 浏览器页使用整块工作区；右栏只保留共享浏览器入口。 -->
+        <div class="parampane kbpane" data-param="kb" hidden>
+          <div class="cardtitle">共享浏览器</div>
+          <p class="hint">完整页面显示在中间工作区。地址、登录状态、Cookie 和后退历史由这一块共享浏览器维护。</p>
+          <button class="btn small" data-kb-focus-main>在中间打开</button>
+        </div>
+
+        <!-- 图表参数：由 src/live-chart.js 懒加载挂载 -->
+        <div class="parampane ch-parampane" data-param="chart" hidden>
+          <div class="cardtitle">图表</div>
+          <div class="field"><label>数据源</label><span id="ch-src" class="lb">等待数据…</span></div>
+        </div>
+
+        <!-- 中控参数 -->
+        <div class="parampane" data-param="seq" hidden>
+          <div class="cardtitle">中控连接</div>
+          <div class="field">
+            <label for="sq-mode">方式</label>
+            <select id="sq-mode">
+              <option value="serial">串口</option>
+              <option value="tcp_client">TCP Client</option>
+            </select>
+          </div>
+          <div data-sqm="serial">
+            <div class="field"><label for="sq-ports">串口</label><select id="sq-ports"></select></div>
+            <div class="field"><label for="sq-baud">波特率</label><select id="sq-baud"></select></div>
+          </div>
+          <div data-sqm="tcp_client" hidden>
+            <div class="field"><label for="sq-host">目标 IP</label><input id="sq-host" value="192.168.1.100" /></div>
+            <div class="field"><label for="sq-port">端口</label><input id="sq-port" type="number" value="6666" /></div>
+          </div>
+          <div class="btnrow"><button id="sq-add-conn" class="btn primary">添加连接</button></div>
+          <div id="sq-conns" class="connlist"></div>
+          <div class="cardtitle">选中节点</div>
+          <div id="sq-node-cfg" class="nodecfg"><p class="hint">在中间点一下节点，这里改它的参数。</p></div>
+          <div class="cardtitle">编排文件</div>
+          <div class="btnrow">
+            <button id="sq-load" class="btn small">导入 JSON</button>
+            <button id="sq-save" class="btn small">导出 JSON</button>
+          </div>
+          <div class="btnrow">
+            <button id="sq-clear" class="btn small">清空画布</button>
+          </div>
+        </div>
+
+        <!-- 运行结构参数 -->
+        <div class="parampane" data-param="runtime" hidden>
+          <div class="cardtitle" data-en="Analysis target">分析目标</div>
+          <div id="rt-file-card" class="rtfilecard">
+            <b id="rt-side-name">未选择固件</b>
+            <span id="rt-side-path">选择 ELF 后可按 main 生成运行结构；BIN 需要基址与架构。</span>
+          </div>
+          <div class="field"><label>分析器</label><span id="rt-side-analyzer" class="rtbadge off">检测中…</span></div>
+          <div class="btnrow">
+            <button id="rt-run" class="btn primary" data-en="Analyze runtime"><svg class="btn-ico" aria-hidden="true"><use href="#ni-play"></use></svg>分析运行结构</button>
+            <button id="rt-pick-side" class="btn small" data-en="Select firmware"><svg class="btn-ico" aria-hidden="true"><use href="#ni-file-binary"></use></svg>选择固件</button>
+          </div>
+          <details class="adv rtelfhelp">
+            <summary>如何生成 ELF（MDK / CMake）</summary>
+            <div class="rtelfsteps">
+              <b>Keil MDK</b>
+              <span id="rt-elf-mdk">Options for Target → Output 勾选 Create Executable，并保留 Debug Information。构建后的 <code>Objects\&lt;target&gt;.axf</code> 本身就是 ELF，可直接选择；若必须命名为 <code>.elf</code>，执行：</span>
+              <code>fromelf --elf --output=Objects\app.elf Objects\app.axf</code>
+              <b>CMake</b>
+              <span id="rt-elf-cmake">构建链接器和 <code>.elf</code> 目标，不要只构建 <code>.bin</code>。保留 <code>-g</code> 调试符号；可在 CMake 中设置：</span>
+              <code>set_target_properties(app PROPERTIES SUFFIX ".elf")</code>
+              <span id="rt-elf-note">生成的 <code>app.elf</code> 需与当前烧录固件来自同一次构建。</span>
+            </div>
+          </details>
+          <div class="cardtitle">BIN 参数</div>
+          <details class="adv" id="rt-bin-box">
+            <summary>裸机 BIN 必须填写</summary>
+            <div class="field"><label>基址</label><input id="rt-bin-base" placeholder="0x08000000" /></div>
+            <div class="field"><label>架构</label><select id="rt-bin-arch"><option value="ARMCortexM">ARM Cortex-M</option><option value="ARMEL">ARM little-endian</option><option value="ARMCortexA">ARM Cortex-A</option><option value="MIPS32">MIPS32</option></select></div>
+            <div class="field"><label>入口</label><input id="rt-bin-entry" placeholder="0x08000101（可留空）" data-en-ph="0x08000101 (optional)" /></div>
+            <div class="field"><label data-en="Vector table">向量表</label><input id="rt-vector-base" placeholder="自动发现，可覆盖" data-en-ph="Auto-detected; can override" /></div>
+            <p class="hint">BIN 没有符号表时无法可靠找到 main。优先使用 ELF；只有 BIN 时请在符号表中按地址查看 CFG。</p>
+          </details>
+          <div class="cardtitle" data-en="Display strategy">显示策略</div>
+          <div class="field"><label>分析范围</label><select id="rt-scope-side"><option value="all">全固件函数</option><option value="runtime">main 运行链</option><option value="chain">函数调用链路</option></select></div>
+          <div class="field"><label>布局</label><select id="rt-layout"><option value="layered">按调用分层</option><option value="compact">紧凑网格</option></select></div>
+          <div class="field"><label>函数筛选</label><select id="rt-filter-kind"><option value="all">全部函数</option><option value="business">仅业务函数</option><option value="library">仅库函数</option><option value="irq">仅中断</option><option value="isolated">仅孤立函数</option></select></div>
+          <div class="field"><label>连线</label><select id="rt-edge-mode" title="大图建议只突出选中节点的上下游链路"><option value="all">全部调用线</option><option value="selected" selected>选中上下游</option><option value="none">不画线</option></select></div>
+          <label class="chk"><input type="checkbox" id="rt-color-scope" checked /> <span data-en="Color by scope">按作用域着色</span></label>
+          <details class="adv">
+            <summary>折叠分组</summary>
+            <div class="cardacts">
+              <button id="rt-group-add" class="btn small">＋ 新建</button>
+            </div>
+            <p class="hint">启用的分组会按名称或地址识别函数，并默认收起其下游分支；设置保存在本机。</p>
+            <div id="rt-groups" class="rtgroups"></div>
+            <div id="rt-group-editor" class="rtgroupeditor" hidden>
+              <div class="field"><label>名称</label><input id="rt-group-name" placeholder="例如：日志模块" /></div>
+              <div class="field"><label>匹配</label><select id="rt-group-mode"><option value="prefix">名称前缀</option><option value="contains">名称包含</option><option value="regex">正则表达式</option><option value="manual">精确名称（逗号分隔）</option><option value="addr">地址范围（十六进制）</option></select></div>
+              <div class="field"><label>规则</label><input id="rt-group-pattern" placeholder="例如：LOG_ 或 0x08010000-0x0801ffff" /></div>
+              <div class="btnrow">
+                <button id="rt-group-save" class="btn small primary">保存</button>
+                <button id="rt-group-cancel" class="btn small">取消</button>
+                <button id="rt-group-delete" class="btn small danger">删除</button>
+              </div>
+            </div>
+          </details>
+          <div class="cardtitle" data-en="Chain analysis">链路分析</div>
+          <div class="rtchaincard">
+            <div class="rtdet-row"><span data-en="Root:">根：</span><b id="rt-chain-root-side">main</b></div>
+            <p class="hint">在全固件或运行链里点击函数；Ctrl / Shift 点击可多选。链路内点其他节点只查看详情，不会改变根。</p>
+            <button id="rt-chain-pick-side" class="btn small primary" data-en="Draw selected chain"><svg class="btn-ico" aria-hidden="true"><use href="#ni-flow"></use></svg>拉选中链路</button>
+            <button id="rt-chain-back-side" class="btn small" data-en="Back to full firmware"><svg class="btn-ico" aria-hidden="true"><use href="#ni-arrow-left"></use></svg>返回全固件</button>
+          </div>
+          <div class="cardtitle" data-en="Selected function">选中函数</div>
+          <div id="rt-fn-card"><p class="hint">在中间点一个函数，这里显示地址、大小和调用点。</p></div>
+        </div>
+        <!-- 烧录参数 -->
+        <div class="parampane" data-param="flash" hidden>
+          <button type="button" class="btn small narrow-only" data-expand="flash" aria-expanded="false">完整配置</button>
+          <details class="adv" id="fl-tools-box">
+            <summary>烧录工具路径</summary>
+            <div class="field">
+              <label for="fl-tool-openocd">OpenOCD</label>
+              <div class="inline">
+                <input id="fl-tool-openocd" placeholder="没找到就手动选 openocd.exe" />
+                <button id="fl-browse-openocd" class="btn icon" title="选 openocd.exe">…</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fl-tool-scripts">scripts</label>
+              <div class="inline">
+                <input id="fl-tool-scripts" placeholder="openocd 的 scripts 目录（可留空）" />
+                <button id="fl-browse-scripts" class="btn icon" title="选 scripts 目录">…</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fl-tool-jlink">J-Link</label>
+              <div class="inline">
+                <input id="fl-tool-jlink" placeholder="JLink.exe 路径" />
+                <button id="fl-browse-jlink" class="btn icon" title="选 JLink.exe">…</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fl-tool-stm32">STM32 CLI</label>
+              <div class="inline">
+                <input id="fl-tool-stm32" placeholder="STM32_Programmer_CLI.exe" />
+                <button id="fl-browse-stm32" class="btn icon" title="选 STM32_Programmer_CLI.exe">…</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fl-tool-pyocd">pyOCD</label>
+              <div class="inline">
+                <input id="fl-tool-pyocd" placeholder="pyocd.exe 路径（CMSIS-DAP / WCH-Link / ST-Link）" data-en-ph="pyocd.exe path (CMSIS-DAP / WCH-Link / ST-Link)" />
+                <button id="fl-browse-pyocd" class="btn icon" title="选 pyocd.exe">…</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fl-tool-esptool">esptool</label>
+              <div class="inline">
+                <input id="fl-tool-esptool" placeholder="esptool.exe 路径（ESP ROM 烧录）" data-en-ph="esptool.exe path (ESP ROM flashing)" />
+                <button id="fl-browse-esptool" class="btn icon" title="选 esptool.exe">…</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fl-tool-wch">WCH-Link</label>
+              <div class="inline">
+                <input id="fl-tool-wch" placeholder="wlink.exe 路径（RISC-V）" data-en-ph="wlink.exe path (RISC-V)" />
+                <button id="fl-browse-wch" class="btn icon" title="选 wlink.exe">…</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fl-tool-aurix">AURIX Flasher</label>
+              <div class="inline">
+                <input id="fl-tool-aurix" placeholder="AURIXFlasher.exe 路径" data-en-ph="AURIXFlasher.exe path" />
+                <button id="fl-browse-aurix" class="btn icon" title="选 AURIXFlasher.exe">…</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fl-extra">附加参数</label>
+              <input id="fl-extra" placeholder="可选，追加到工具命令末尾" data-en-ph="Optional; appended to the tool command" />
+            </div>
+            <div class="btnrow">
+              <button id="fl-tool-detect" class="btn small">自动检测</button>
+              <button id="fl-tool-clear" class="btn small">清空重填</button>
+            </div>
+            <p class="hint" id="fl-tool-state">—</p>
+          </details>
+          <div class="cardtitle">烧录器</div>
+          <div class="field">
+            <label for="fl-tool">工具</label>
+            <select id="fl-tool">
+              <optgroup label="调试探针（SWD / JTAG）">
+                <option value="openocd">OpenOCD</option>
+                <option value="jlink">J-Link Commander</option>
+                <option value="pyocd">pyOCD（DAPLink / CMSIS-DAP / ST-Link）</option>
+                <option value="stm32cli">STM32CubeProgrammer（ST-Link）</option>
+                <option value="wchlink">WCH-Link（RISC-V / wlink）</option>
+                <option value="aurix">Infineon AURIX Flasher</option>
+              </optgroup>
+              <optgroup label="厂商 ROM Bootloader（芯片系统区）">
+                <option value="stm32dfu">STM32 · USB DFU（BOOT0=1）</option>
+                <option value="stm32uart">STM32 · UART ROM（BOOT0=1）</option>
+                <option value="esprom">ESP32 / ESP8266 · 串口 ROM</option>
+              </optgroup>
+              <optgroup label="KDock 自有 OTA">
+                <option value="netudp">网络设备 · SVC1 / .fw</option>
+              </optgroup>
+            </select>
+          </div>
+          <p class="hint" id="fl-route-hint">调试探针直接通过 SWD/JTAG 写片上 Flash，不依赖设备里的 bootloader。</p>
+          <div id="fl-netudp-row" hidden>
+            <div class="field"><label for="fl-netudp-host">目标 IP</label><input id="fl-netudp-host" value="192.168.1.100" /></div>
+            <div class="field"><label for="fl-netudp-port">端口</label><input id="fl-netudp-port" type="number" value="6666" /></div>
+            <div class="field"><label for="fl-netudp-iface">网卡</label><select id="fl-netudp-iface" class="net-iface"></select></div>
+          </div>
+          <div id="fl-rom-serial-row" hidden>
+            <div class="field">
+              <label for="fl-rom-port">串口</label>
+              <div class="inline">
+                <select id="fl-rom-port"></select>
+                <button id="fl-rom-refresh" class="btn icon" title="重新扫描串口">↻</button>
+              </div>
+            </div>
+            <div class="field"><label for="fl-rom-baud">波特率</label><input id="fl-rom-baud" type="number" value="115200" /></div>
+          </div>
+          <p class="hint" id="fl-rom-dfu-note" hidden>STM32 USB DFU 不需要串口；BOOT0=1 后复位/上电，进入系统 Bootloader。</p>
+          <div class="field fl-probe-only">
+            <label for="fl-target">目标芯片</label>
+            <input id="fl-target" value="stm32f4x" list="fl-pyocd-targets" />
+            <datalist id="fl-pyocd-targets"></datalist>
+          </div>
+          <div class="field fl-probe-only">
+            <label>器件库</label>
+            <div class="inline">
+              <button id="fl-dev-goto" class="btn small">到中间选型号</button>
+              <span id="fl-dev-pick" class="lb">未选</span>
+            </div>
+          </div>
+          <details class="adv fl-probe-only">
+            <summary>探针参数</summary>
+            <div class="field">
+              <label for="fl-adapter">适配器</label>
+              <select id="fl-adapter">
+                <option value="cmsis-dap">CMSIS-DAP</option>
+                <option value="stlink">ST-Link</option>
+                <option value="jlink">J-Link</option>
+                <option value="ftdi">FTDI</option>
+              </select>
+            </div>
+            <div class="field"><label for="fl-swd-iface">接口</label>
+              <select id="fl-swd-iface">
+                <option value="swd">SWD</option>
+                <option value="jtag">JTAG</option>
+              </select>
+            </div>
+            <div class="field"><label for="fl-speed">速度</label><input id="fl-speed" type="number" value="4000" class="num" /> kHz</div>
+            <div class="field">
+              <label for="fl-probe">探针 UID</label>
+              <input id="fl-probe" placeholder="多探针时填 pyOCD 的唯一 ID（可空）" data-en-ph="pyOCD unique ID when using multiple probes (optional)" />
+            </div>
+          </details>
+          <div class="cardtitle">固件</div>
+          <div class="field">
+            <label>文件</label>
+            <div class="inline">
+              <input id="fl-file" type="file" hidden />
+              <button id="fl-fw" class="btn file">选择固件文件</button>
+            </div>
+          </div>
+          <div class="field"><label for="fl-path">路径</label><div class="inline"><input id="fl-path" placeholder="选文件后自动填" /><button class="btn small" id="flash-copy">复制路径</button></div></div>
+          <p class="hint" id="fl-fw-hint"><code>.hex</code> / <code>.elf</code> 自带地址；<code>.bin</code> 需填写起始地址。<code>.fw</code> 请在「固件升级」页或选择「网络设备 · SVC1 / .fw」使用。</p>
+          <div class="field" id="fl-file-addr-row"><label for="fl-addr" id="fl-addr-label">地址</label><input id="fl-addr" value="0x08000000" /></div>
+          <div class="btnrow">
+            <button id="fl-do" class="btn primary">烧录</button>
+          </div>
+          <div class="btnrow">
+            <button id="fl-verify" class="btn">校验</button>
+            <button id="fl-reset" class="btn">复位</button>
+            <button id="fl-erase" class="btn danger">擦除</button>
+          </div>
+          <details class="adv">
+            <summary>命令预览</summary>
+            <div id="fl-cmd" class="stats">—</div>
+          </details>
+        </div>
+
+        <!-- 示波器参数 -->
+        <div class="parampane" data-param="scope" hidden>
+          <div class="cardtitle">连接</div>
+          <div class="field"><label for="sc-host">IP</label><input id="sc-host" placeholder="示波器 IP，例如 192.168.1.100" /></div>
+          <div class="field"><label for="sc-port">端口</label><input id="sc-port" type="number" value="5555" /></div>
+          <div class="btnrow">
+            <button id="sc-open" class="btn primary">连接</button>
+            <button id="sc-close" class="btn">断开</button>
+          </div>
+          <div class="state"><span class="dot" id="sc-state">未连接</span></div>
+          <p class="hint">RIGOL DS1000Z 系标配的网口口子（TCP 5555，SCPI 文本）。连上之后 agent 也能用同一套 scope_* 工具干同样的事。</p>
+
+          <div class="cardtitle">通道</div>
+          <div id="sc-channels" class="scchans"></div>
+
+          <details class="adv">
+            <summary>机器状态</summary>
+            <div id="sc-info" class="aginfo"></div>
+          </details>
+
+          <details class="adv">
+            <summary data-en="Auto measure">自动测量</summary>
+            <div class="cardacts">
+              <label class="chk" title="每 2 秒重测一次"><input type="checkbox" id="sc-meas-auto" /> <span data-en="Continuous">连续</span></label>
+              <button id="sc-meas" class="btn small" data-en="Measure once">测一次</button>
+            </div>
+            <div class="field"><label for="sc-meas-ch">通道</label>
+              <select id="sc-meas-ch" class="tight wide"></select></div>
+            <div id="sc-meas-out" class="aginfo"></div>
+          </details>
+
+          <details class="adv">
+            <summary data-en="Timebase / trigger">时基 / 触发</summary>
+            <div class="trow">
+              <span class="lb" data-en="Timebase">时基</span>
+              <select id="sc-tb" class="tight grow"></select>
+              <button id="sc-tb-apply" class="btn small">应用</button>
+            </div>
+            <div class="trow">
+              <span class="lb" data-en="Trigger source">触发源</span>
+              <select id="sc-trig-src" class="tight grow"></select>
+            </div>
+            <div class="trow">
+              <span class="lb" data-en="Level V">电平 V</span>
+              <input id="sc-trig-lev" class="num" type="number" step="0.1" />
+              <button id="sc-trig-apply" class="btn small">应用</button>
+            </div>
+            <div class="trow">
+              <button id="sc-run" class="btn small primary">RUN</button>
+              <button id="sc-stop" class="btn small">STOP</button>
+              <span class="grow"></span>
+              <button id="sc-aut" class="btn small" title="让示波器自己找档位和时基（:AUT）" data-en="Autoset">自动设置</button>
+            </div>
+            <div class="btnrow">
+              <button id="sc-idn" class="btn small">*IDN?</button>
+              <button id="sc-shot-btn" class="btn small">截屏</button>
+            </div>
+          </details>
+
+          <details class="adv">
+            <summary>SCPI 控制台</summary>
+            <textarea id="sc-cmd" rows="3" placeholder=":MEAS:VPP? CHAN2"></textarea>
+            <div class="btnrow"><button id="sc-send" class="btn primary">发送</button></div>
+            <div id="sc-log"></div>
+          </details>
+        </div>
+
+        <!-- 屏幕共享参数：桌面 / VNC / RTSP / RTMP / H.264 -->
+        <div class="parampane" data-param="capture" hidden>
+          <div class="cardtitle">来源</div>
+          <div class="field">
+            <label for="cap-src">来源</label>
+            <select id="cap-src" title="本机桌面走 DXGI；VNC 能控制键鼠；RTSP / RTMP / H.264 交给 FFmpeg 解码">
+              <option value="desktop">本机桌面（DXGI）</option>
+              <option value="vnc">VNC（可控制键鼠）</option>
+              <option value="rtsp">RTSP（FFmpeg）</option>
+              <option value="rtmp">RTMP（FFmpeg）</option>
+              <option value="h264">H.264 文件 / 裸流（FFmpeg）</option>
+            </select>
+          </div>
+
+          <div data-caps="desktop">
+            <div class="field">
+              <label for="cap-mon">显示器</label>
+              <div class="inline">
+                <select id="cap-mon"></select>
+                <button id="cap-reload" class="btn icon" title="重新枚举显示器（新接入的显示器点这个）">↻</button>
+              </div>
+            </div>
+          </div>
+
+          <div data-caps="vnc" hidden>
+            <div class="field"><label for="cap-vnc-host">服务器</label><input id="cap-vnc-host" data-hist="cap-vnc-host" value="192.168.1.100" /></div>
+            <div class="field"><label for="cap-vnc-port">端口</label><input id="cap-vnc-port" type="number" value="5900" /></div>
+            <div class="field"><label for="cap-vnc-pass">密码</label><input id="cap-vnc-pass" type="password" placeholder="VNC 密码（没设就留空）" /></div>
+          </div>
+
+          <div data-caps="rtsp" hidden>
+            <div class="field"><label for="cap-rtsp-url">地址</label><input id="cap-rtsp-url" data-hist="cap-rtsp-url" placeholder="rtsp://192.168.1.10:554/stream1" /></div>
+            <div class="field">
+              <label for="cap-rtsp-tr">传输</label>
+              <select id="cap-rtsp-tr"><option value="tcp">TCP（推荐，穿透好）</option><option value="udp">UDP（低延迟）</option><option value="auto">自动</option></select>
+            </div>
+          </div>
+
+          <div data-caps="rtmp" hidden>
+            <div class="field"><label for="cap-rtmp-url">地址</label><input id="cap-rtmp-url" data-hist="cap-rtmp-url" placeholder="rtmp://192.168.1.10/live/stream" /></div>
+          </div>
+
+          <div data-caps="h264" hidden>
+            <div class="field"><label for="cap-h264-url">文件 / 流</label><input id="cap-h264-url" data-hist="cap-h264-url" placeholder="D:\x.h264 或 tcp://0.0.0.0:5000?listen=1" /></div>
+            <div class="btnrow"><button id="cap-h264-pick" class="btn small">选文件…</button></div>
+          </div>
+
+          <div class="btnrow">
+            <button id="cap-start" class="btn primary">开始</button>
+            <button id="cap-stop" class="btn" disabled>停止</button>
+          </div>
+          <div class="state"><span class="dot" id="cap-state">未开始</span></div>
+
+          <details class="adv">
+            <summary>画面参数</summary>
+            <div class="field"><label for="cap-fps">帧率</label><div class="inline"><input id="cap-fps" type="number" min="1" max="60" value="8" class="num" /><span class="lb">fps</span></div></div>
+            <div class="field"><label for="cap-q">画质</label><input id="cap-q" type="number" min="20" max="95" value="70" class="num" /></div>
+            <div class="field">
+              <label for="cap-scale">缩放</label>
+              <select id="cap-scale">
+                <option value="1">原始（1:1）</option>
+                <option value="0.75">75%</option>
+                <option value="0.5">50%（省带宽）</option>
+                <option value="0.25">25%（只看大概）</option>
+              </select>
+            </div>
+            <div class="field" data-caps="desktop rtmp h264">
+              <label>显示</label>
+              <select id="cap-mode">
+                <option value="fit">适应窗口（默认）</option>
+                <option value="native">1:1（窗口小就裁左上角）</option>
+              </select>
+            </div>
+            <div class="field" data-caps="rtsp rtmp h264" hidden>
+              <label for="cap-size">解码尺寸</label>
+              <select id="cap-size">
+                <option value="1920x1080">1920 × 1080</option>
+                <option value="1280x720" selected>1280 × 720</option>
+                <option value="960x540">960 × 540</option>
+                <option value="640x360">640 × 360</option>
+              </select>
+            </div>
+            <p class="hint" data-caps="rtsp rtmp h264" hidden>FFmpeg 负责解码（含 H.264），按上面这个尺寸等比缩放 + 黑边填充；没装 FFmpeg 就到「环境配置」一键安装。</p>
+          </details>
+          <p class="hint">全屏：点上面的【⛶ 全屏】或按 F11；退出按 Esc 或 F11。VNC 全屏后鼠标键盘直接作用到被控端（「允许控制键鼠」打开时）。</p>
+        </div>
+
+        <!-- 安卓 ADB 右栏：只留状态、预设与子页面入口 -->
+        <div class="parampane adbside" data-param="adb" hidden>
+          <div class="adbside-status">
+            <span id="adb-dot" class="dot"></span>
+            <div>
+              <b id="adb-state">未检测</b>
+              <small id="adb-side-summary">先连接设备</small>
+            </div>
+          </div>
+
+          <div class="cardtitle">预设</div>
+          <div class="adbpresets">
+            <button class="adbentry" data-adb-preset="usb">
+              <b>USB 调试</b><small>打开连接页并刷新设备</small>
+            </button>
+            <button class="adbentry" data-adb-preset="wireless">
+              <b>无线调试</b><small>扫描、配对并自动连接</small>
+            </button>
+            <button class="adbentry" data-adb-preset="smooth">
+              <b>流畅投屏</b><small>低分辨率、较高帧率</small>
+            </button>
+            <button class="adbentry" data-adb-preset="sharp">
+              <b>清晰投屏</b><small>原始尺寸、较低帧率</small>
+            </button>
+          </div>
+
+          <p class="hint" id="adb-hint">参数在各子页面内调整，右栏保留状态与常用预设。</p>
+        </div>
+
+        <!-- 逻辑分析仪参数 -->
+        <div class="parampane" data-param="logic" hidden>
+          <div class="narrow-only la-tabs">
+            <button class="btn small" data-decode="setup" aria-pressed="true">解码器</button>
+            <button class="btn small" data-decode="results" aria-pressed="false">解码结果</button>
+          </div>
+          <div class="la-setup">
+          <div class="cardtitle">解码器</div>
+          <div class="btnrow">
+            <select id="la-proto" class="tight" title="协议"></select>
+            <button id="la-add-dec" class="btn small primary">＋</button>
+          </div>
+          <div id="la-dec-list" class="ladeclist"></div>
+
+          </div>
+          <div class="la-results">
+          <div class="cardtitle">解码结果<span class="grow"></span><span id="la-dec-count" class="lb"></span></div>
+          <div id="la-dec-results" class="ladecresults"></div>
+          <p class="hint">缩小时波形上的标签会自动避让；完整结果始终在这里。</p>
+          </div>
+
+          <details class="adv">
+            <summary>数据来源与采样率</summary>
+            <div class="field"><label for="la-rate">采样率</label>
+              <div class="inline"><input id="la-rate" type="number" value="1000000" /><span class="lb">Hz</span></div></div>
+            <p class="hint">支持内置示例场景、sigrok 真机采集（fx2lafw / DSLogic / Saleae）、VCD、CSV 与原始二进制（1 字节 = 8 通道）。</p>
+          </details>
+
+          <details class="adv">
+            <summary data-en="DSView decoding">DSView 解码</summary>
+            <div class="btnrow">
+              <select id="la-dsv-dec" class="tight" title="DSView 自带解码器"></select>
+              <input id="la-dsv-params" placeholder="rxtx=D0,baudrate=115200" />
+              <button id="la-dsv-run" class="btn small" data-en="Decode">解码</button>
+            </div>
+            <pre id="la-dsv-out" class="hint" style="max-height:180px;overflow:auto;white-space:pre-wrap"></pre>
+          </details>
+
+          <details class="adv">
+            <summary>测量（选中通道）</summary>
+            <div class="aginfo dcinfo">
+              <div class="row"><span class="k">通道</span><span class="v" id="la-msel">—</span></div>
+              <div class="row"><span class="k">频率</span><span class="v" id="la-mfreq">—</span></div>
+              <div class="row"><span class="k">占空比</span><span class="v" id="la-mduty">—</span></div>
+              <div class="row"><span class="k">脉冲数</span><span class="v" id="la-mpulse">—</span></div>
+              <div class="row"><span class="k">高 / 低脉宽</span><span class="v" id="la-mw">—</span></div>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="bottombar">
+      <span id="status" class="status">就绪</span>
+      <span id="errbar" class="errbar" hidden></span>
+      <span class="grow"></span>
+      <span id="toast" class="toast"></span>
+    </footer>
+    </div>
+  </body>
+</html>

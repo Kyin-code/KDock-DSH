@@ -1,0 +1,11 @@
+node_modules/
+.ref/
+.devdata/
+.devdata2/
+.devdata2.log
+.devdata2.err
+.shots/
+*.log
+asar-files.txt
+# Local-only live-development harness (hardcodes this checkout's absolute path).
+kdock-dev/

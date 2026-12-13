@@ -1,0 +1,21 @@
+KDock for DeepSeek Harness
+Copyright 2026 KDock contributors
+
+This package embeds the KDock desktop application front end, which is licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+The web application under `kdock/web/` is the upstream KDock 0.3.69 Vite build
+(https://github.com/Kyin-code/KDock), with only these local changes applied at
+serve time or by `scripts/patch-web.mjs`:
+
+  * asset URLs rebased from `/assets/` to `/kdock/assets/`;
+  * `web/kdock-bridge.js` injected into the document head (Tauri IPC shim);
+  * a small host stylesheet hiding the desktop window controls and resize grips.
+
+The DSH plugin code (everything outside `kdock/web/`) is original work for this
+integration and is also Apache-2.0.
+
+Third-party components retain their own licenses. KDock's NOTICE lists them,
+including pybingraph/angr (BSD-2-Clause), Python (PSF-2.0), uPlot (MIT) and
+Cytoscape.js (MIT). None of those runtime components are needed for the
+implemented parts of this plugin.

@@ -1,0 +1,7 @@
+# KDock: one sidebar entry, one main panel.
+# The Host half serves the KDock web application and its Tauri-compatible
+# bridge (serial / TCP / UDP / SSH / device tools); the Client half registers
+# the sidebar icon and the main panel that hosts the application.
+- insert:
+    - id: kdock
+      name: '@local/kdock'
