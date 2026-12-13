@@ -21,7 +21,7 @@ A DSH plugin adaptation of the open-source [KDock](https://github.com/Kyin-code/
 
 - **Single sidebar entry, native embedded UX**: registers one `kdock` sidebar entry and main panel, automatically follows the host light/dark theme and language, and adds a live bridge status pill plus a one-click theme toggle.
 - **One live session across the debug loop**: serial, TCP/UDP, SSH, device files, `.fw` upgrades, external flashers, GDB, oscilloscope, logic analyzer, and firmware runtime graphs share state inside the host process — switching panels keeps connections open.
-- **Driven by the DSH Agent**: replaces KDock's standalone Agent UI with eleven `kdock_*` tools so the DSH Agent operates the exact live workbench session the user sees.
+- **Driven by the DSH Agent**: replaces KDock's standalone Agent UI with thirteen `kdock_*` tools so the DSH Agent operates the exact live workbench session the user sees.
 
 ## Quick start
 
@@ -60,7 +60,7 @@ Open `http://127.0.0.1:43135/kdock/?lang=en` (optional `theme=light` or `theme=d
 | Debug & analysis | GDB (MI) + GDB Server, ELF/BIN runtime call graph (pybingraph / angr) | Implemented (external analyzer path) |
 | Instruments & capture | RIGOL DS1000Z oscilloscope (SCPI), sigrok logic analyzer, tshark capture, USBPcap status | Implemented (uses user-installed tools) |
 | Screen & utilities | VNC (RFB 3.8) remote control, RTSP/RTMP/H.264 (FFmpeg), embedded browser, live charts, workflow, batch text, calculator, data calcs | Implemented |
-| Agent automation | Eleven `kdock_*` tools sharing the live panel session | Powered by DSH Agent |
+| Agent automation | Thirteen `kdock_*` tools sharing the live panel session | Powered by DSH Agent |
 
 > For firmware runtime graphs, place a portable `bingraph` directory (built from upstream KDock's `resources/bingraph`) under `$DSH_HOME/kdock/bingraph` or point `DSH_KDOCK_BINGRAPH` to it.
 >
@@ -81,6 +81,8 @@ Open `http://127.0.0.1:43135/kdock/?lang=en` (optional `theme=light` or `theme=d
 | `kdock_runtime_analyze` | Run the portable pybingraph/angr analyzer on ELF/BIN firmware images |
 | `kdock_screen` | Open VNC or FFmpeg streams, capture PNG + ASCII snapshots, send pointer/key input |
 | `kdock_logic` | Scan sigrok-cli devices and capture raw logic samples |
+| `kdock_net` | Local IPv4/IPv6, gateways, DNS; cached public-IP geolocation (raw public address is never returned) |
+| `kdock_system` | Privilege, driver/service, USB probe, serial, firewall, TFTP-port and toolchain capability matrix |
 
 ## Screenshots
 
