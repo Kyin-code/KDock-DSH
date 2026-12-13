@@ -44,6 +44,7 @@ host/svc1.mjs         SVC1/SVR1 service channel: TCP device files + network OTA
 host/runtime.mjs      pybingraph/angr analyzer process + local HTTP bridge
 host/capture.mjs      Monitor page: tshark discovery/stream, USBPcap state
 host/logic.mjs        Logic page: sigrok-cli device scan + raw capture
+host/env.mjs          Environment page: toolchain detection (install stays manual)
 host/firmware.mjs     .fw package parser/packer (64-byte header + CRC32)
 host/commands.mjs     Tauri-compatible command table
 host/static.mjs       Serves the vendored app under /kdock/
@@ -96,6 +97,7 @@ window chrome.
 | Network capture (tshark) | Implemented when Wireshark is installed: interface list + live `net://cap` records |
 | USB capture (USBPcap) | Reports command/driver state; capturing needs the driver and an elevated DSH |
 | Workflow multi-link (`extra_*`) | Implemented: independent connections with `seq://data` / `seq://closed` |
+| Environment setup | Implemented as detection for 19 tools (Python, Git, OpenOCD, Arm GCC, GDB, sigrok, tshark…); installing stays a user action |
 | Screen share/VNC | Not ported (native backends) |
 | KDock Agent | Replaced by the DSH Agent + nine `kdock_*` tools |
 
@@ -126,6 +128,7 @@ node scripts/test-runtime.mjs http://127.0.0.1:43135   # pybingraph analyzer on 
 node scripts/test-extras.mjs  http://127.0.0.1:43135   # Workflow extra links + seq:// events
 node scripts/test-capture.mjs http://127.0.0.1:43135   # Monitor info/errors (tshark, USBPcap)
 node scripts/test-logic.mjs   http://127.0.0.1:43135   # sigrok device scan + capture (fake CLI on PATH)
+node scripts/test-env.mjs     http://127.0.0.1:43135   # toolchain scan (real local installations)
 node scripts/test-tools.mjs                            # DSH tool schemas, flash + runtime probes
 node scripts/test-ymodem.mjs                            # sender against mock receiver
 ```

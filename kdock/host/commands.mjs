@@ -24,7 +24,7 @@ const POWERSHELL = process.env.SystemRoot
 
 const APP_VERSION = '0.3.69'
 
-export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, emit, dataDir }) {
+export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles, scope, flash, gdb, runtime, capture, logic, env, emit, dataDir }) {
   /** @type {Map<number, {host: string, port: number, label: string}>} */
   const tftpSessions = new Map()
   let netfsSequence = 1
@@ -427,6 +427,8 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   })
 
   // ---------------------------------------------------------------- system probes
+  def('env_scan', (args) => env.scan({ force: args.force }))
+  def('env_install', (args) => env.install(args.id))
   def('runtime_analyzer_status', () => runtime.status())
   def('runtime_prepare', () => runtime.prepare())
   def('runtime_analyze', (args) =>
@@ -685,10 +687,7 @@ export function createCommands({ links, prefs, adb, tftp, ftp, ota, deviceFiles,
   def('adb_scrcpy_state', () => adb.scrcpyState())
 
   // ---------------------------------------------------------------- env setup
-  def('env_scan', () => ({ tools: [], platform: 'windows', note: 'DSH 版本按需调用系统工具' }))
-  def('env_install', () => {
-    throw new Error('环境安装不属于 DSH 插件职责')
-  })
+  // env_scan / env_install are registered with the system probes above.
 
   // ---------------------------------------------------------------- browser / remote screen
   defAll(['kb_pages'], () => [])

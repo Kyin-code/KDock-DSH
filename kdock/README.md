@@ -51,6 +51,7 @@ locale/             Plugin-manager metadata (en / zh)
 | Firmware runtime graph | Implemented via the installed pybingraph/angr analyzer (`host/runtime.mjs`) |
 | Network/USB capture (tshark, USBPcap) | tshark discovery + live records; USBPcap state reporting (`host/capture.mjs`) |
 | Logic analyzer capture (sigrok) | Device scan, samplerates, raw capture (`host/logic.mjs`) |
+| Environment setup | Toolchain detection for 19 tools (`host/env.mjs`); installs stay manual |
 | Workflow multi-link (`extra_*`) | Implemented in `host/link.mjs` |
 | Screen share / VNC | Not ported (native RFB client) |
 | KDock's built-in Agent | Replaced by the DSH Agent + nine `kdock_*` tools |

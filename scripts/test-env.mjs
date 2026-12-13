@@ -1,0 +1,24 @@
+﻿const base = process.argv[2] || "http://127.0.0.1:43147";
+let passed = 0, failed = 0;
+const check = (n, ok, d = "") => { if (ok) { passed++; console.log("  ok   " + n); } else { failed++; console.log("  FAIL " + n + " " + d); } };
+const invoke = async (cmd, args = {}) => {
+  const res = await fetch(base + "/kdock/api/invoke", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cmd, args }) });
+  const body = await res.json();
+  if (!body.ok) throw new Error(body.error);
+  return body.value;
+};
+const scan = await invoke("env_scan", { force: true });
+check("items array", Array.isArray(scan.items) && scan.items.length >= 15, String(scan.items?.length));
+check("schema fields", scan.items.every((i) => typeof i.id === "string" && typeof i.installed === "boolean" && "version" in i && "path" in i && "autoInstall" in i));
+const byId = Object.fromEntries(scan.items.map((i) => [i.id, i]));
+console.log("  installed:", scan.items.filter((i) => i.installed).map((i) => `${i.id}@${i.version}`).join(", "));
+check("openocd detected", byId.openocd?.installed === true, JSON.stringify(byId.openocd));
+check("openocd version", /^\d+\.\d+/.test(byId.openocd?.version ?? ""), byId.openocd?.version);
+check("gdb detected", byId.gdb?.installed === true, JSON.stringify(byId.gdb));
+check("node detected", byId.node?.installed === true, JSON.stringify(byId.node));
+check("missingRequired array", Array.isArray(scan.missingRequired), JSON.stringify(scan.missingRequired));
+check("autoInstall off", scan.items.every((i) => i.autoInstall === false));
+const install = await (await fetch(base + "/kdock/api/invoke", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cmd: "env_install", args: { id: "openocd" } }) })).json();
+check("install explains manual", install.ok === false && /winget|官网/.test(install.error), JSON.stringify(install));
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exitCode = failed === 0 ? 0 : 1;
