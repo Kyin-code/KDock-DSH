@@ -7,6 +7,8 @@
  * on the same `upgrade://state` / `upgrade://log` events the KDock UI listens to.
  */
 import { sendYmodem } from './ymodem.mjs'
+import { crc32, parseFirmware } from './firmware.mjs'
+import { connectSvc } from './svc1.mjs'
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -145,6 +147,105 @@ export function createOta({ links, emit }) {
     return cleaned.toLowerCase().endsWith('.fw') ? cleaned : `${cleaned}.fw`
   }
 
+  /**
+   * Network upgrade over the SVC1 service channel (TCP, 6666 by default):
+   * write `/firmware/<name>` by offset, verify CRC on the device, ask it to
+   * verify/apply, reboot, then wait for two consecutive PINGs.
+   */
+  async function startNetwork({ name, data, endpoint }) {
+    const firmwareName = sanitizeName(name)
+    const info = parseFirmware(data, firmwareName)
+    const host = String(endpoint.host ?? '')
+    const port = Number(endpoint.port) || 6666
+    if (!host) throw new Error('TCP Client 连接缺少设备地址')
+    cancelled = false
+    state.running = true
+    state.percent = 0
+    state.text = '准备升级 ...'
+    publish(0, '准备升级 ...')
+    log(`网口升级: ${host}:${port}  →  /firmware/${firmwareName}  (v${info.version}, ${data.length} B)`)
+
+    let client = null
+    try {
+      client = await connectSvc(host, port, 4000)
+      await client.ping()
+      log('设备在线，开始上传固件 ...')
+      const remote = `/firmware/${firmwareName}`
+      await client.remove(remote).catch(() => null)
+      const handle = await client.open(1, remote)
+      let offset = 0
+      while (offset < data.length) {
+        if (cancelled) throw new Error('升级已取消')
+        const end = Math.min(offset + 512, data.length)
+        const written = await client.write(handle, offset, data.subarray(offset, end))
+        if (!written) throw new Error(`设备写了 0 字节 @${offset}`)
+        offset += written
+        publish(Math.round((offset / data.length) * 80), `写入固件 ${Math.round((offset / data.length) * 100)}%`)
+        await sleep(6)
+      }
+      await client.closeHandle(handle)
+      log('上传完成，核对设备端 CRC ...')
+      const deviceCrc = await client.crc(remote)
+      const localCrc = crc32(data)
+      if (deviceCrc.size !== data.length || deviceCrc.crc32 !== localCrc) {
+        throw new Error(
+          `CRC 不一致：设备 ${deviceCrc.crc32.toString(16).toUpperCase()}/${deviceCrc.size} B vs 本机 ${localCrc
+            .toString(16)
+            .toUpperCase()}/${data.length} B`,
+        )
+      }
+      publish(85, 'CRC 校验通过，通知设备验证升级包 ...')
+      const verified = await client.otaVerify(remote).catch((error) => {
+        throw new Error(`设备校验升级包失败: ${error.message}`)
+      })
+      if (verified.payloadCrc && verified.payloadCrc !== info.payload_crc32) {
+        throw new Error(
+          `设备校验出的 payload CRC 不一致：${verified.payloadCrc.toString(16).toUpperCase()} vs ${(
+            info.payload_crc32 >>> 0
+          )
+            .toString(16)
+            .toUpperCase()}`,
+        )
+      }
+      await client.otaApply(remote)
+      log('升级请求已写入，重启设备 ...')
+      await client.reboot()
+      client.close()
+      client = null
+      publish(90, '设备重启中，等待新固件 ...')
+
+      const started = Date.now()
+      let successes = 0
+      while (Date.now() - started < 150_000) {
+        await sleep(1500)
+        try {
+          const probe = await connectSvc(host, port, 2000)
+          await probe.ping()
+          probe.close()
+          successes += 1
+          log(`设备已回来（${successes}/2）`)
+        } catch {
+          successes = 0
+        }
+        publish(90 + Math.min(9, Math.floor((Date.now() - started) / 15_000)), '等待设备重启完成 ...')
+        if (successes >= 2) break
+      }
+      if (successes < 2) throw new Error('升级后设备 150 秒内没有回来，请检查设备端日志')
+      publish(100, '升级成功')
+      log('升级成功')
+      state.running = false
+      return { ok: true, name: firmwareName, bytes: data.length, transport: 'svc1' }
+    } catch (error) {
+      state.running = false
+      state.text = error.message
+      emit('upgrade://state', { running: false, percent: state.percent, text: error.message })
+      log(`升级失败: ${error.message}`)
+      throw error
+    } finally {
+      if (client) client.close()
+    }
+  }
+
   return {
     state() {
       return { ...state }
@@ -156,8 +257,14 @@ export function createOta({ links, emit }) {
       if (!data || data.length === 0) throw new Error('固件内容是空的')
       const endpoint = links.endpoint(slot)
       if (!endpoint) throw new Error('请先连接设备：串口选 COM 口，网口用 TCP Client 连设备 IP:6666')
-      if (endpoint.mode !== 'serial' && process.env.KDOCK_OTA_ALLOW_TCP !== '1') {
-        throw new Error('DSH 版本目前只移植了串口 YMODEM 在线升级；网口 SVC1 服务通道尚未移植')
+      if (endpoint.mode === 'tcp_client' && process.env.KDOCK_OTA_YMODEM_OVER_TCP !== '1') {
+        return startNetwork({ name, data, endpoint })
+      }
+      if (
+        endpoint.mode !== 'serial' &&
+        !(endpoint.mode === 'tcp_client' && process.env.KDOCK_OTA_YMODEM_OVER_TCP === '1')
+      ) {
+        throw new Error(`当前是 ${endpoint.mode}；在线升级只支持串口（YMODEM）或 TCP Client（SVC1 服务通道）`)
       }
       const firmwareName = sanitizeName(name)
       cancelled = false

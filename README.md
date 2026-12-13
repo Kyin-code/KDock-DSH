@@ -77,17 +77,23 @@ window chrome.
 | TFTP server and client | Implemented |
 | FTP / FTPS (explicit + implicit) sessions | Implemented |
 | Device files over cshell (`ls` / `get base64` / `put base64`) | Implemented for serial links |
+| Device files over TCP (SVC1 service channel) | Implemented |
 | `.fw` firmware validation and packing | Implemented |
 | Serial `.fw` online upgrade (YMODEM) | Implemented |
+| Network `.fw` online upgrade (SVC1) | Implemented: offset writes, device CRC check, verify/apply/reboot/ping wait |
 | Oscilloscope (RIGOL DS1000Z SCPI) | Implemented: info, waveform, measurements, screenshot, controls |
 | External flashers (OpenOCD / J-Link / STM32CubeProgrammer / pyOCD / esptool / WCH-Link / AURIX) | Implemented: discovery, OpenOCD cfg library, live `flash://log` stream, stop |
 | GDB (MI) + GDB Server processes | Implemented: start/stop, command console, line streaming |
 | Embedded browser page | Implemented in the bridge: real iframe navigation, page tabs, same-origin DOM read/click/fill |
 | Firmware runtime graph (bundled Python/angr) | Not ported |
 | Logic analyzer real-device capture (sigrok) | UI decoders work; capture not ported |
-| Network `.fw` upgrade (SVC1 service channel) | Not ported |
 | Screen share/VNC | Not ported (native backends) |
-| KDock Agent | Replaced by the DSH Agent + `kdock_*` tools |
+| KDock Agent | Replaced by the DSH Agent + eight `kdock_*` tools |
+
+The DSH Agent tools cover links, ADB, firmware validation, TFTP, flashers, GDB,
+the oscilloscope and device files (`kdock_link`, `kdock_adb`,
+`kdock_firmware_info`, `kdock_tftp_server`, `kdock_flash`, `kdock_gdb`,
+`kdock_scope`, `kdock_device_files`).
 
 Unimplemented desktop-only commands return a readable error that the KDock UI
 shows as a notice; the rest of the page keeps working.
@@ -106,12 +112,15 @@ node scripts/test-scope.mjs   http://127.0.0.1:43135   # SCPI scope
 node scripts/test-flash.mjs   http://127.0.0.1:43135   # OpenOCD discovery, cfg library, streaming, stop
 node scripts/test-debug.mjs   http://127.0.0.1:43135   # real gdb (MI) + GDB Server
 node scripts/test-browser.mjs http://127.0.0.1:43135   # iframe browser page APIs
+node scripts/test-svc.mjs     http://127.0.0.1:43135   # SVC1: TCP device files + network upgrade
+node scripts/test-tools.mjs                            # DSH tool schemas and flash.execute
 node scripts/test-ymodem.mjs                            # sender against mock receiver
 ```
 
-Device-file and OTA tests need `KDOCK_DEVICE_FILES_ALLOW_TCP=1` /
-`KDOCK_OTA_ALLOW_TCP=1` on the dev server because production device files and
-upgrades are documented for serial links.
+`test-ota` and `test-device-files` exercise the **legacy serial protocols over
+TCP** and need `KDOCK_OTA_YMODEM_OVER_TCP=1` /
+`KDOCK_DEVICE_FILES_FORCE_CSHELL=1` on the dev server. On real hardware those
+paths run over a serial link and need no flags.
 
 ## Install / run
 

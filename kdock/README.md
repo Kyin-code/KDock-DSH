@@ -40,8 +40,10 @@ locale/             Plugin-manager metadata (en / zh)
 | TFTP client + server | Implemented (`host/tftp.mjs`) |
 | FTP / FTPS (explicit + implicit) | Implemented (`host/ftp.mjs`) |
 | Device files over cshell | Implemented for serial links (`host/device-files.mjs`) |
+| Device files over TCP (SVC1) | Implemented (`host/svc1.mjs`) |
 | `.fw` validation/packing | Implemented (`host/firmware.mjs`) |
 | Serial `.fw` online upgrade | Implemented, YMODEM (`host/ota.mjs`, `host/ymodem.mjs`) |
+| Network `.fw` online upgrade | Implemented, SVC1 (`host/svc1.mjs`, `host/ota.mjs`) |
 | Oscilloscope (RIGOL DS1000Z SCPI) | Implemented (`host/scope.mjs`) |
 | External flashers (OpenOCD / J-Link / pyOCD / esptool / …) | Implemented discovery + live run (`host/flash.mjs`) |
 | GDB (MI) and GDB Server | Implemented (`host/debug.mjs`) |

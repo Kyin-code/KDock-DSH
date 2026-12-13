@@ -15,6 +15,7 @@
 import { writeFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { crc32 } from './firmware.mjs'
+import { connectSvc } from './svc1.mjs'
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -149,16 +150,32 @@ export function createDeviceFiles({ links }) {
   function ensureEndpoint(slot) {
     const endpoint = links.endpoint(slot)
     if (!endpoint) throw new Error('还没有连接：先连上设备')
-    if (endpoint.mode !== 'serial' && process.env.KDOCK_DEVICE_FILES_ALLOW_TCP !== '1') {
-      throw new Error(`当前是 ${endpoint.mode}，设备文件只支持串口；TCP 6666 服务通道尚未移植`)
+    if (endpoint.mode !== 'serial' && endpoint.mode !== 'tcp_client') {
+      throw new Error(`当前是 ${endpoint.mode}，设备文件只支持串口或 TCP Client(6666)`)
     }
     return endpoint
+  }
+
+  function useSvc(endpoint) {
+    return endpoint.mode === 'tcp_client' && process.env.KDOCK_DEVICE_FILES_FORCE_CSHELL !== '1'
+  }
+
+  function svcOf(endpoint) {
+    return connectSvc(endpoint.host, Number(endpoint.port) || 6666, 3000)
   }
 
   return {
     async list(path, slot = 1) {
       const index = slotOf(slot)
-      ensureEndpoint(index)
+      const endpoint = ensureEndpoint(index)
+      if (useSvc(endpoint)) {
+        const client = await svcOf(endpoint)
+        try {
+          return await client.list(String(path || '/').trim() || '/')
+        } finally {
+          client.close()
+        }
+      }
       const console = new Console(links, index)
       try {
         const output = await console.run(`ls ${String(path || '/').trim() || '/'}`)
@@ -170,8 +187,21 @@ export function createDeviceFiles({ links }) {
 
     async pull(path, saveTo, slot = 1) {
       const index = slotOf(slot)
-      ensureEndpoint(index)
+      const endpoint = ensureEndpoint(index)
       if (!String(saveTo || '').trim()) throw new Error('没给保存路径')
+      if (useSvc(endpoint)) {
+        const client = await svcOf(endpoint)
+        try {
+          const data = await client.readFile(String(path))
+          if (data.length === 0) throw new Error('设备返回空文件')
+          const localCrc = crc32(data)
+          await mkdir(dirname(saveTo), { recursive: true })
+          await writeFile(saveTo, data)
+          return { bytes: data.length, crc32: localCrc }
+        } finally {
+          client.close()
+        }
+      }
       const console = new Console(links, index)
       try {
         console.clear()
@@ -203,9 +233,26 @@ export function createDeviceFiles({ links }) {
 
     async upload(path, data, slot = 1) {
       const index = slotOf(slot)
-      ensureEndpoint(index)
+      const endpoint = ensureEndpoint(index)
       if (!String(path || '').trim()) throw new Error('没给设备上的目标路径')
       if (!data || data.length === 0) throw new Error('本地文件是空的')
+      if (useSvc(endpoint)) {
+        const client = await svcOf(endpoint)
+        try {
+          await client.remove(String(path)).catch(() => null)
+          const bytes = await client.writeFile(String(path), data)
+          const device = await client.crc(String(path)).catch(() => null)
+          if (device) {
+            const local = crc32(data)
+            if (device.size !== data.length || device.crc32 !== local) {
+              throw new Error(`CRC 不一致：设备 ${device.crc32.toString(16)} / ${device.size} B`)
+            }
+          }
+          return bytes
+        } finally {
+          client.close()
+        }
+      }
       const console = new Console(links, index)
       try {
         console.clear()

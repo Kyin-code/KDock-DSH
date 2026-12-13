@@ -187,7 +187,7 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     handle,
     invokeHandler,
     invoke: (cmd, args) => commands.invoke(cmd, args),
-    tools: () => buildTools({ links, adb, tftp }),
+    tools: () => buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope }),
     dispose() {
       try {
         links.dispose()
@@ -280,7 +280,7 @@ function toolOutput(schema) {
  * Model-facing tools mirroring the KDock capabilities the panel exposes, so the
  * DSH Agent can drive the same live session the user sees.
  */
-function buildTools({ links, adb, tftp }) {
+export function buildTools({ links, adb, tftp, deviceFiles, flash, gdb, scope }) {
   const slotProperty = { type: 'number', description: 'Link slot id; omit for the active main link (#1 by default).' }
   const linkTool = {
     name: 'kdock_link',
@@ -456,5 +456,153 @@ function buildTools({ links, adb, tftp }) {
     },
   }
 
-  return [linkTool, adbTool, firmwareTool, tftpTool]
+  const flashTool = {
+    name: 'kdock_flash',
+    description:
+      'Discover and run external flashers for the KDock "Flash" page: list installed tools (OpenOCD, J-Link, STM32CubeProgrammer, pyOCD, esptool…), list OpenOCD interface/target/board .cfg files, run a flasher command with live output, or stop the running one.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['tools', 'scripts', 'run', 'stop'] },
+        exe: { type: 'string', description: 'For run: absolute executable path.' },
+        args: { type: 'array', items: { type: 'string' }, description: 'For run: argument list.' },
+        kind: { type: 'string', description: 'For scripts: openocd (default).' },
+        scriptsDir: { type: 'string', description: 'For scripts: explicit scripts directory.' },
+      },
+      required: ['action'],
+    },
+    output: toolOutput({ type: 'object', additionalProperties: true }),
+    presentCall(args) {
+      return { card: 'generic', title: `KDock flash ${args.action}`, kind: 'execute', rawInput: args }
+    },
+    async execute(args) {
+      if (args?.action === 'tools') return flash.tools()
+      if (args?.action === 'scripts') return flash.scripts(args.kind, args.scriptsDir)
+      if (args?.action === 'run') return flash.run(args.exe, args.args)
+      if (args?.action === 'stop') return flash.stop()
+      throw new Error(`unknown kdock_flash action: ${args?.action}`)
+    },
+  }
+
+  const gdbTool = {
+    name: 'kdock_gdb',
+    description:
+      'Drive the KDock debug page: start/stop gdb in MI mode, send a console command, start/stop a GDB Server (OpenOCD, JLinkGDBServer…), and read the running status. Output arrives on the panel console.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['gdb-start', 'gdb-stop', 'gdb-cmd', 'server-start', 'server-stop', 'status'] },
+        path: { type: 'string', description: 'For gdb-start: gdb executable (default gdb).' },
+        program: { type: 'string', description: 'For server-start: server executable.' },
+        args: { type: 'array', items: { type: 'string' }, description: 'Extra arguments.' },
+        cwd: { type: 'string', description: 'Working directory.' },
+        line: { type: 'string', description: 'For gdb-cmd: console command (plain or -MI).' },
+      },
+      required: ['action'],
+    },
+    output: toolOutput({ type: 'object', additionalProperties: true }),
+    presentCall(args) {
+      return { card: 'generic', title: `KDock gdb ${args.action}`, kind: 'execute', rawInput: args }
+    },
+    async execute(args) {
+      switch (args?.action) {
+        case 'gdb-start':
+          return gdb.startGdb(args.path, args.args, args.cwd)
+        case 'gdb-stop':
+          return gdb.stopGdb()
+        case 'gdb-cmd':
+          return gdb.gdbCommand(args.line)
+        case 'server-start':
+          return gdb.startServer(args.program, args.args, args.cwd)
+        case 'server-stop':
+          return gdb.stopServer()
+        case 'status':
+          return gdb.status()
+        default:
+          throw new Error(`unknown kdock_gdb action: ${args?.action}`)
+      }
+    },
+  }
+
+  const scopeTool = {
+    name: 'kdock_scope',
+    description:
+      'Control a RIGOL DS1000Z-family oscilloscope over SCPI/TCP from the KDock scope page: connect, read identity/channels/trigger, capture a scaled waveform, run automatic measurements, change channel/timebase settings, take a PNG screenshot, or disconnect.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['open', 'info', 'waveform', 'measure', 'control', 'screenshot', 'close'] },
+        host: { type: 'string', description: 'For open: scope IP.' },
+        port: { type: 'number', description: 'For open: SCPI port (default 5555).' },
+        channel: { type: 'number', description: 'Channel 1-4.' },
+        points: { type: 'number', description: 'Requested waveform points.' },
+        mode: { type: 'string', enum: ['NORM', 'RAW'], description: 'Waveform mode.' },
+        items: { type: 'array', items: { type: 'string' }, description: 'Measurement items (VPP, FREQ, VMAX, VMIN…).' },
+        control: { type: 'object', description: 'For control: {display,scale,offset,coupling,probe,timebase,trigger_source,trigger_level,run,autoset}.' },
+      },
+      required: ['action'],
+    },
+    output: toolOutput({ type: 'object', additionalProperties: true }),
+    presentCall(args) {
+      return { card: 'generic', title: `KDock scope ${args.action}`, kind: 'read', rawInput: args }
+    },
+    async execute(args) {
+      switch (args?.action) {
+        case 'open':
+          return { idn: await scope.connect(args.host, args.port) }
+        case 'info':
+          return scope.info()
+        case 'waveform':
+          return scope.wave(args.channel, args.points, args.mode)
+        case 'measure':
+          return scope.measure(args.channel, args.items)
+        case 'control':
+          return scope.control(args.control ?? {})
+        case 'screenshot':
+          return scope.screenshot()
+        case 'close':
+          return scope.close()
+        default:
+          throw new Error(`unknown kdock_scope action: ${args?.action}`)
+      }
+    },
+  }
+
+  const deviceFilesTool = {
+    name: 'kdock_device_files',
+    description:
+      'Browse and transfer files on the connected device from the KDock Files page: list a directory, pull a device file to a local path, or upload a local file / base64 payload to the device. Works over the active serial link (cshell) or TCP Client (SVC1 service channel).',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['list', 'pull', 'upload'] },
+        slot: { type: 'number', description: 'Link slot id (default 1).' },
+        path: { type: 'string', description: 'Device path.' },
+        saveTo: { type: 'string', description: 'For pull: local destination path.' },
+        local: { type: 'string', description: 'For upload: local source path.' },
+        base64: { type: 'string', description: 'For upload: base64 payload instead of local.' },
+      },
+      required: ['action', 'path'],
+    },
+    output: toolOutput({ type: 'object', additionalProperties: true }),
+    presentCall(args) {
+      return { card: 'generic', title: `KDock device files ${args.action}`, kind: 'execute', rawInput: args }
+    },
+    async execute(args) {
+      if (args.action === 'list') return { entries: await deviceFiles.list(args.path, args.slot) }
+      if (args.action === 'pull') return deviceFiles.pull(args.path, args.saveTo, args.slot)
+      if (args.action === 'upload') {
+        let data
+        if (args.base64) data = Buffer.from(String(args.base64), 'base64')
+        else if (args.local) {
+          const { readFile } = await import('node:fs/promises')
+          data = await readFile(String(args.local))
+        } else throw new Error('upload needs local or base64')
+        return { bytes: await deviceFiles.upload(args.path, data, args.slot) }
+      }
+      throw new Error(`unknown kdock_device_files action: ${args.action}`)
+    },
+  }
+
+  return [linkTool, adbTool, firmwareTool, tftpTool, flashTool, gdbTool, scopeTool, deviceFilesTool]
 }
