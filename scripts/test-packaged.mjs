@@ -12,16 +12,16 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const REPO_PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'kdock')
-const INSTALLED_PKG = join(
+const PROFILES_DIR = join(
   process.env.APPDATA || join(homedir(), 'AppData', 'Roaming'),
   'dsh-desktop',
   'harness',
   'profiles',
-  'web',
-  'node_modules',
-  '@local',
-  'kdock',
 )
+const INSTALLED_PKG = [
+  join(PROFILES_DIR, process.env.DSH_PROFILE || 'desktop', 'node_modules', '@local', 'kdock'),
+  join(PROFILES_DIR, 'web', 'node_modules', '@local', 'kdock'),
+].find((candidate) => existsSync(join(candidate, 'index.js'))) || join(PROFILES_DIR, 'web', 'node_modules', '@local', 'kdock')
 const PKG_DIR = process.argv[2] || (existsSync(join(INSTALLED_PKG, 'index.js')) ? INSTALLED_PKG : REPO_PKG)
 let passed = 0
 let failed = 0
